@@ -103,7 +103,7 @@ const KIND_LINE = { lurcher: 'Lurcher. Fast one, Potts. Do not blink.', hauler: 
 let holdDraw = false, pauseDrawn = false, ctxLost = false, ctxPaused = false; const MENU_EL = document.getElementById('menu') || { style: {} };
 // at night inside a house only what shows through its openings is drawn (src/nightcull.js, CONFIG.lag.nightCull)
 const nightCull = createNightCull();
-let perf = null; const perfRest = () => { if (perf) perf.rest(); };
+let perf = null, warmAt = 0; const perfRest = () => { if (perf) perf.rest(); warmAt = performance.now() + ((CONFIG.lag.warmTex && CONFIG.lag.warmTex.delay) || 600); }; // warmAt: the scene's textures are queued for the GPU once the new scene is built (warmSlice)
 // desktop Gloom models (src/gloomglb.js) load per run, not at page start: every kind the ring can send (CONFIG.gloom.kinds minRing), asked for when the run starts;
 // the opening film's kinds load at once for a first visit (no save yet), so the film shows the models
 const FILM_KINDS = [...new Set([CONFIG.opening.grid.machine[0], ...CONFIG.opening.turning.walkers.map((w) => w[0])])];
@@ -2133,6 +2133,17 @@ perf = createPerfStep({ renderer, scene, resize, fx: () => fx, lights: glights, 
 // LAG FIX Nov 19 (finding 5): a desktop model's maps go to the GPU as it finishes loading, and the Gloom model shader is built then (async), so the first machine
 // of a kind (or the boss) no longer stalls the frame it first appears in
 const warmMaps = (root) => root.traverse((o) => { if (!o.isMesh) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap']) if (m && m[k] && !m[k].userData.warm) { m[k].userData.warm = true; renderer.initTexture(m[k]); } });
+// WARM QUEUE (Nov 28, CONFIG.lag.warmTex): every texture in the scene that three.js has not uploaded yet goes to the GPU, perFrame at a time, instead of on its first draw.
+// A texture of something not yet seen (a sprite, a prop behind the camera, a sharp picture that arrived after the base was up) waited for the first look at it, a hitch then,
+// and renderer.info.memory.textures depended on what had happened to be in view (premortem tier_change 98-130 between loads of one build; tools/texlate.cjs: 38-40 of the
+// base's 128 never uploaded in 60 s). Queued delay ms after a scene change (perfRest) and after each sharp picture arrives; nothing is made per frame while it is empty
+const WARMQ = []; let warmI = 0, warmHi = -1;
+const warmDone = (t) => renderer.properties.get(t).__version === t.version, warmReady = (t) => (t.isCompressedTexture ? !!(t.mipmaps && t.mipmaps.length) : !!(t.image && (t.image.width > 0 || t.image.data)));
+function warmQueue(root) { root.traverse((o) => { const ms = o.material; if (!ms) return; for (const m of Array.isArray(ms) ? ms : [ms]) { if (!m) continue; for (const k in m) { const t = m[k]; if (t && t.isTexture && !t.isRenderTargetTexture && !t.isVideoTexture && t.userData.warmQ !== t.version && !warmDone(t)) { t.userData.warmQ = t.version; WARMQ.push(t); } } } }); }
+function warmSlice(now) { const W = CONFIG.lag.warmTex; if (!W || !W.on) return; const hi = hiState.ok + hiState.failed; if (hi !== warmHi) { warmHi = hi; warmAt = now + W.delay; }
+  if (warmAt && now >= warmAt) { warmAt = 0; warmQueue(scene); }
+  let n = W.perFrame; while (warmI < WARMQ.length && n > 0) { const t = WARMQ[warmI++]; if (!warmDone(t) && warmReady(t)) { renderer.initTexture(t); n--; } }
+  if (warmI >= WARMQ.length && WARMQ.length) { WARMQ.length = 0; warmI = 0; } }
 // (R4 worker 6, lead 22:02: PROFILE 44532874070, 10 programs '(compile)' built at 24.6-24.7 s in the SHOWN film, no piece asking = this hook's compileAsync for
 // a model that finished loading then) a model that arrives while the film or play is shown waits; its pictures and shaders are prepared at the next held time
 // (a loading card, the film's black, the title or the run-end screen: glbFlush from frame()), where the warm-up gate does not count them (REMOVED from shown frames)
@@ -2170,7 +2181,7 @@ function frame(now) {
   // snapshot was only taken away by endSnap() at the end of a night frame; the base, the street, the film and the cards leave this function earlier, so after
   // any night it stayed over the base. It is now taken away here, on every frame, as soon as the run-end screen is not showing
   if (ENDS.on && !(state === 'end' && $('end').style.display === 'flex')) endSnap();
-  lfStart(now); playProgs(); baseSlice(); filmSlice(); nightBgSlice(); glbFlush(); marlaSync(); baseFar(now);
+  lfStart(now); playProgs(); baseSlice(); filmSlice(); nightBgSlice(); glbFlush(); marlaSync(); baseFar(now); warmSlice(now);
   if (LCARD.on) { last = now; return; }
   // window.__dtMax is set only by the slow headless checks (software renderer, under 1 frame a second) so game time keeps up; players never set it.
   const rawMs = now - last, dt = Math.min(window.__dtMax || CONFIG.lag.dtMax, rawMs / 1000); last = now; const holdNow = paused || state === 'end' || (state === 'menu' && MENU_EL.style.display !== 'none'); holdDraw = (holdNow && pauseDrawn) || ctxLost; pauseDrawn = holdNow; perfHud(rawMs); perf.tick(rawMs, (state === 'base' || state === 'play') && !paused);

@@ -1249,6 +1249,9 @@ export const CONFIG = {
     shaderLamps: true,
     // shadowSets (Nov 20): under the ride and night cards the shadow maps are also drawn once under the light counts Marla's own pass leaves (src/main.js shadowSets)
     shadowSets: true,
+    // warmTex (Nov 28): textures the scene has that are not on the GPU yet are uploaded perFrame at a time (src/main.js warmSlice), delay ms after a scene change or a sharp picture
+    //   arrives, instead of on their first draw (a hitch at the first look, and a GPU texture count that depended on what had been in view: premortem tier_change)
+    warmTex: { on: true, perFrame: 4, delay: 600 },
     // warmFresh (R4 worker 11): the night card also draws one not-yet-merged machine of each kind and one breach mark (src/main.js warmNight)
     warmFresh: false,
     // logoWarm (R4 worker 11, OWNER DECISION lead 03:33): after the logo and every load, the scene's shaders built in the background and the scene drawn once under the
