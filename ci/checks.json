@@ -456,9 +456,25 @@
    "tier": "logic",
    "quality": "low",
    "timeout": 110,
-   "note": "random taps, drags, keys, blur and resize on six screen sizes (phone to ultrawide), in the base, street, day and night: fails on any page error or not-a-number (owner Nov 21: phone AND desktop) (part: phone random-event stages)",
+   "note": "random taps, drags, keys, blur and resize on six screen sizes (phone to ultrawide), in the base, street, day and night: fails on any page error or not-a-number (owner Nov 21: phone AND desktop) (part: phone random-event stages 1-3: title, base, street by day)",
    "env": {
-    "FUZZ_PART": "phone"
+    "FUZZ_PART": "phone",
+    "FUZZ_STAGES": "0-2"
+   }
+  },
+  {
+   "name": "fuzz_phone2",
+   "script": "tools/fuzz.cjs",
+   "args": [
+    "300"
+   ],
+   "tier": "logic",
+   "quality": "low",
+   "timeout": 110,
+   "note": "random taps, drags, keys, blur and resize on six screen sizes (phone to ultrawide), in the base, street, day and night: fails on any page error or not-a-number (owner Nov 21: phone AND desktop) (part: phone random-event stages 4-6: house by day, house at night, opening sample)",
+   "env": {
+    "FUZZ_PART": "phone",
+    "FUZZ_STAGES": "3-5"
    }
   },
   {
@@ -470,9 +486,25 @@
    "tier": "logic",
    "quality": "low",
    "timeout": 110,
-   "note": "random taps, drags, keys, blur and resize on six screen sizes (phone to ultrawide), in the base, street, day and night: fails on any page error or not-a-number (owner Nov 21: phone AND desktop) (part: desktop random-event stages)",
+   "note": "random taps, drags, keys, blur and resize on six screen sizes (phone to ultrawide), in the base, street, day and night: fails on any page error or not-a-number (owner Nov 21: phone AND desktop) (part: desktop random-event stages 1-3: title, base, street by day)",
    "env": {
-    "FUZZ_PART": "desktop"
+    "FUZZ_PART": "desktop",
+    "FUZZ_STAGES": "0-2"
+   }
+  },
+  {
+   "name": "fuzz_desktop2",
+   "script": "tools/fuzz.cjs",
+   "args": [
+    "300"
+   ],
+   "tier": "logic",
+   "quality": "low",
+   "timeout": 110,
+   "note": "random taps, drags, keys, blur and resize on six screen sizes (phone to ultrawide), in the base, street, day and night: fails on any page error or not-a-number (owner Nov 21: phone AND desktop) (part: desktop random-event stages 4-6: house by day, house at night, opening sample)",
+   "env": {
+    "FUZZ_PART": "desktop",
+    "FUZZ_STAGES": "3-5"
    }
   },
   {
