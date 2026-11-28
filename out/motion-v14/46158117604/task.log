@@ -1,0 +1,6 @@
+$ sed -i 's|st.phase += dt / (G.cycle \* (st.rateS \|\| st.rate));|st.phase += dt / (G.cycle * st.rate);|; s/G.cycle \* (st.rateS || st.rate)/G.cycle * st.rate/g' src/people.js && sed -i -E '160,161s/vary: 0\.04/vary: 0.025/' src/config.js && sed -i 's/rateEase: 0.2/rateEase: 0.2/' src/config.js && grep -c 'vary: 0.025' src/config.js && node build.mjs >/dev/null 2>&1 && node tools/animcheck.cjs high > anim.txt 2>&1; node tools/humanmotioncheck.cjs high dist/index_single.html > hm.txt 2>&1; grep -H -E '^(FAIL|SOME|ALL)' anim.txt hm.txt   (limit 40 min)
+2
+anim.txt:ALL PASS
+hm.txt:FAIL Tomas (gatherer) pops (bone speed): worst calf_r 4.25 m/s (7.1 cm in one sample, limit 4.13 m/s) at 65.60 s (oko:talk), 2 samples over
+hm.txt:SOME FAILED
+exit code 0
