@@ -2154,9 +2154,10 @@ function warmSlice(now) { const W = CONFIG.lag.warmTex; if (!W || !W.on) return;
 // a model that finished loading then) a model that arrives while the film or play is shown waits; its pictures and shaders are prepared at the next held time
 // (a loading card, the film's black, the title or the run-end screen: glbFlush from frame()), where the warm-up gate does not count them (REMOVED from shown frames)
 const GLBQ = []; const glbReady = (kind, sc) => { warmMaps(sc); if (renderer.compileAsync) renderer.compileAsync(glbCopy(kind, new THREE.Color(1, 1, 1)), cam, scene).catch(() => {}); };
+// (Nov 29) in the base only, as the warm queue: landing at night they wait for the card as before (perfcheck 141079924580: a ring 1 kind's maps after visit 1, 172/175/175)
 // (Nov 29) a model landing in play: its maps go up through the warm queue now, spread perFrame (glbDefer was for the shader builds, which still wait for the held time);
 // left for the card, the base count depended on whether the model landed in the menu or in the base (tools/texreload.cjs: +-2 kinds' maps, premortem 135 -> 144)
-glbHooks.ready = (kind, sc) => { if (CONFIG.lag.glbDefer && !playHeld()) { GLBQ.push([kind, sc]); warmQueue(sc); } else glbReady(kind, sc); };
+glbHooks.ready = (kind, sc) => { if (CONFIG.lag.glbDefer && !playHeld()) { GLBQ.push([kind, sc]); if (state === 'base') warmQueue(sc); } else glbReady(kind, sc); };
 function glbFlush() { if (GLBQ.length && playHeld()) for (const [k, sc] of GLBQ.splice(0)) glbReady(k, sc); }
 bossHooks.ready = (root) => warmMaps(root);
 let last = performance.now(), acc = 0, hurtT = 0;
