@@ -1,0 +1,37 @@
+$ sed -i 's/foreDamp: 0.35, handHz: 2.6, handDamp: 0.3,/foreDamp: 0.3, handHz: 2.6, handDamp: 0.26,/' src/config.js && grep -c 'inertia\|foreDamp' src/config.js && node build.mjs >/dev/null 2>&1 && node tools/animcheck.cjs high > anim.txt 2>&1; node tools/humanmotioncheck.cjs high dist/index_single.html > hm.txt 2>&1; grep -E "FAIL|PASS.*settle|PASS.*(pops|snaps)" anim.txt hm.txt | cut -c1-200   (limit 40 min)
+2
+anim.txt:PASS Bram loose parts settle after the stop: forearm, hand or head still moving 0.37 s after the legs stop; fastest bone 260 deg/s
+anim.txt:PASS Oko loose parts settle after the stop: forearm, hand or head still moving 0.17 s after the legs stop; fastest bone 328 deg/s
+anim.txt:PASS Pip loose parts settle after the stop: forearm, hand or head still moving 0.47 s after the legs stop; fastest bone 300 deg/s
+hm.txt:PASS Marla pops (bone speed): worst hand_l 2.53 m/s (4.2 cm in one sample, limit 3.75 m/s) at 45.17 s (pip:approach), 0 samples over
+hm.txt:PASS Marla snaps (one-sample jump over both neighbours): worst hand_r 0.26 cm (limit 0.56 cm) at 44.68 s (pip:approach), 0 over
+hm.txt:PASS Bram pops (bone speed): worst foot_r 2.47 m/s (4.1 cm in one sample, limit 3.75 m/s) at 60.03 s (pip:far), 0 samples over
+hm.txt:PASS Bram snaps (one-sample jump over both neighbours): worst calf_l 0.41 cm (limit 0.56 cm) at 31.02 s (bram:circle), 0 over
+hm.txt:PASS Pip pops (bone speed): worst foot_l 2.20 m/s (3.7 cm in one sample, limit 3.38 m/s) at 55.35 s (pip:circleBack), 0 samples over
+hm.txt:PASS Pip snaps (one-sample jump over both neighbours): worst calf_r 0.38 cm (limit 0.56 cm) at 55.60 s (pip:circleBack), 0 over
+hm.txt:PASS Oko pops (bone speed): worst hand_r 2.29 m/s (3.8 cm in one sample, limit 3.88 m/s) at 0.87 s (start (player far)), 0 samples over
+hm.txt:PASS Oko snaps (one-sample jump over both neighbours): worst calf_l 0.22 cm (limit 0.56 cm) at 1.18 s (start (player far)), 0 over
+hm.txt:PASS Ines (hunter) pops (bone speed): worst calf_l 3.81 m/s (6.3 cm in one sample, limit 3.88 m/s) at 50.77 s (pip:circle), 0 samples over
+hm.txt:PASS Ines (hunter) snaps (one-sample jump over both neighbours): worst calf_r 1.38 cm (limit 1.39 cm) at 44.60 s (pip:approach), 0 over
+hm.txt:FAIL Tomas (gatherer) pops (bone speed): worst calf_r 4.20 m/s (7.0 cm in one sample, limit 4.13 m/s) at 78.03 s (oko:far), 2 samples over
+hm.txt:PASS Tomas (gatherer) snaps (one-sample jump over both neighbours): worst calf_r 0.38 cm (limit 0.56 cm) at 24.60 s (bram:approach), 0 over
+hm.txt:FAIL Wen (researcher) pops (bone speed): worst calf_l 3.48 m/s (5.8 cm in one sample, limit 3.44 m/s) at 63.33 s (pip:far), 1 samples over
+hm.txt:PASS Wen (researcher) snaps (one-sample jump over both neighbours): worst calf_r 0.46 cm (limit 0.56 cm) at 27.02 s (bram:talk), 0 over
+hm.txt:PASS Marla (street) pops (bone speed): worst hand_r 2.08 m/s (3.5 cm in one sample, limit 3.75 m/s) at 12.37 s (street:circleBack), 0 samples over
+hm.txt:PASS Marla (street) snaps (one-sample jump over both neighbours): worst hand_l 0.20 cm (limit 0.56 cm) at 12.85 s (street:circleBack), 0 over
+hm.txt:PASS Marla (film) pops (bone speed): worst foot_r 3.16 m/s (5.3 cm in one sample, limit 3.75 m/s) at 3.25 s (film:wake, screen black 37%), 0 samples over
+hm.txt:PASS Marla (film) snaps (one-sample jump over both neighbours): worst calf_l 0.39 cm (limit 0.56 cm) at 3.63 s (film:wake, screen black 0%), 0 over
+hm.txt:PASS Bram (film) pops (bone speed): worst foot_l 2.64 m/s (4.4 cm in one sample, limit 3.75 m/s) at 3.72 s (film:wake, screen black 0%), 0 samples over
+hm.txt:PASS Bram (film) snaps (one-sample jump over both neighbours): worst hand_r 0.13 cm (limit 0.56 cm) at 3.70 s (film:wake, screen black 0%), 0 over
+hm.txt:PASS Pip (film) pops (bone speed): worst foot_r 2.56 m/s (4.3 cm in one sample, limit 3.38 m/s) at 1.72 s (film:dawn, screen black 0%), 0 samples over
+hm.txt:PASS Pip (film) snaps (one-sample jump over both neighbours): worst calf_l 0.52 cm (limit 0.56 cm) at 1.93 s (film:dawn, screen black 11%), 0 over
+hm.txt:PASS Oko (film) pops (bone speed): worst hand_l 0.41 m/s (0.7 cm in one sample, limit 3.88 m/s) at 8.02 s (film:wake, screen black 0%), 0 samples over
+hm.txt:PASS Oko (film) snaps (one-sample jump over both neighbours): worst hand_l 0.00 cm (limit 0.56 cm) at 8.02 s (film:wake, screen black 0%), 0 over
+hm.txt:PASS Ines (hunter, film) pops (bone speed): worst calf_l 3.71 m/s (6.2 cm in one sample, limit 3.88 m/s) at 5.73 s (film:wake, screen black 0%), 0 samples over
+hm.txt:PASS Ines (hunter, film) snaps (one-sample jump over both neighbours): worst calf_r 0.38 cm (limit 0.56 cm) at 1.17 s (film:dawn, screen black 0%), 0 over
+hm.txt:PASS Tomas (gatherer, film) pops (bone speed): worst calf_r 4.02 m/s (6.7 cm in one sample, limit 4.13 m/s) at 8.58 s (film:wake, screen black 0%), 0 samples over
+hm.txt:PASS Tomas (gatherer, film) snaps (one-sample jump over both neighbours): worst calf_r 0.86 cm (limit 1.39 cm) at 5.82 s (film:wake, screen black 0%), 0 over
+hm.txt:PASS Wen (researcher, film) pops (bone speed): worst calf_l 3.31 m/s (5.5 cm in one sample, limit 3.44 m/s) at 11.88 s (film:wake, screen black 0%), 0 samples over
+hm.txt:PASS Wen (researcher, film) snaps (one-sample jump over both neighbours): worst calf_r 0.46 cm (limit 0.56 cm) at 8.53 s (film:wake, screen black 0%), 0 over
+hm.txt:SOME FAILED
+exit code 0
