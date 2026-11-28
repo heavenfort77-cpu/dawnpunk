@@ -174,7 +174,11 @@ export function createPerson(cfg, key) {
     // a walk starts from both feet down: the left foot lifts first, the right one has a whole stance ahead of it
     const walkNow = v > M.plantV && !st.step && !st.halt; if (walkNow && !st.wasWalk && G.stance > 0.5) st.phase = G.stance - 0.5 + 1e-3; st.wasWalk = walkNow;
     if (!st.halt && (v > 0.01 || gw > 0.001)) { const before = st.phase; st.phase += dt / (G.cycle * st.rate); if (Math.floor(before * 2) !== Math.floor(st.phase * 2)) st.rate = 1 + G.vary * (rnd() * 2 - 1); st.phase %= 1; }
-    const S0 = G.stance, A = Math.asin(clamp((v * S0 * G.cycle) / (2 * legLen), 0, 0.7));
+    // (Nov 28) the swing is worked out from THIS step's cycle (G.cycle x st.rate, the per-step tempo change G.vary): it was the base cycle, so a quicker step swung the same arc in
+    // less time and the calf peaked up to G.vary too fast (humanmotioncheck pops 4.31 / 4.13 m/s = 1.044); now stride x step rate = ground speed on every step
+    // (st.rateS: that tempo eased over M.rateEase s, as st.rate itself changes at once at each half stride and the swing would jump with it)
+    st.rateS = st.rateS == null ? st.rate : st.rateS + (st.rate - st.rateS) * (1 - Math.exp(-dt / (M.rateEase || 0.2)));
+    const S0 = G.stance, A = Math.asin(clamp((v * S0 * G.cycle * st.rateS) / (2 * legLen), 0, 0.7));
     // swing: the leg comes forward so the FOOT covers the ground on swingW's path (the body keeps moving meanwhile), which also carries on the stance leg's motion at toe-off
     // heel off: over the last M.heelOffAt share of the stance the knee bends by up to M.heelOff rad (at full stride) and the heel lifts, as a foot rolls onto its toes;
     // the swing starts from that bend (no jump), so the locked foot is never left behind a straight leg
