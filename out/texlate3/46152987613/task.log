@@ -1,0 +1,23 @@
+$ node tools/texlate.cjs dist medium 40 > texlate.txt 2>&1; cat texlate.txt   (limit 25 min)
+step 1 medium: at settle 141 uploaded (three.js count), 128 textures in the scene, 6 of them not uploaded yet
+  count every 3 s: 141 145 147 147 147 147 147 147 147 147 147 147
+  LATE +7 s: 160d460a (map) <- Mesh<Group<Group<Group
+  LATE +7 s: skin_color (map) <- body<rig<Scene<Group
+  LATE +7 s: eye (map) <- eye_l<rig<Scene<Group | eye_r<rig<Scene<Group
+  LATE +7 s: hair (map) <- hair<rig<Scene<Group
+  LATE +10 s: cloth_twill_s (map) <- suit_1<suit<rig<Scene | suit_2<suit<rig<Scene
+  LATE +10 s: eye (map) <- eye_l<rig<Scene<Group | eye_r<rig<Scene<Group
+  never uploaded in 40 s: 0
+step 2 medium: at settle 129 uploaded (three.js count), 128 textures in the scene, 9 of them not uploaded yet
+  count every 3 s: 129 133 137 138 138 138 138 138 138 138 138 138
+  LATE +7 s: 88ffcd6f (map) <- Mesh<Group<Group<Scene
+  LATE +7 s: 0babf3f2 (map) <- Mesh<Group<Group<Group
+  LATE +7 s: 1d6b175f (map) <- Mesh<Group<Group<Scene
+  LATE +7 s: b6f2bc36 (map) <- Mesh<Group<Group<Group
+  LATE +10 s: skin_color (map) <- body<rig<Scene<Group
+  LATE +10 s: eye (map) <- eye_l<rig<Scene<Group | eye_r<rig<Scene<Group
+  LATE +10 s: hair (map) <- hair<rig<Scene<Group
+  LATE +10 s: cloth_twill_s (map) <- suit_1<suit<rig<Scene | suit_2<suit<rig<Scene
+  LATE +14 s: eye (map) <- eye_l<rig<Scene<Group | eye_r<rig<Scene<Group
+  never uploaded in 40 s: 0
+exit code 0
