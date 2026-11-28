@@ -1,0 +1,6 @@
+$ sed -i 's/fw = st.v \* (1 - q) \* (1 - G.stance) \* G.cycle \* (st.rateS || st.rate)/fw = st.v * (1 - q) * (1 - G.stance) * G.cycle * st.rate/; s/M.landAhead \* st.v \* G.stance \* G.cycle \* (st.rateS || st.rate)/M.landAhead * st.v * G.stance * G.cycle * st.rate/' src/people.js && grep -c 'G.cycle \* st.rate,' src/people.js && node build.mjs >/dev/null 2>&1 && node tools/animcheck.cjs high > anim.txt 2>&1; node tools/humanmotioncheck.cjs high dist/index_single.html > hm.txt 2>&1; grep -H -E '^(FAIL|SOME|ALL)' anim.txt hm.txt   (limit 40 min)
+1
+anim.txt:ALL PASS
+hm.txt:FAIL Tomas (gatherer) stride / ground speed: median 1.00 (stride time 1.03 s), worst 1.20 at 63.80 s (pip:far) over 92 strides
+hm.txt:SOME FAILED
+exit code 0
