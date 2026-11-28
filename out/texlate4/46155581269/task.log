@@ -1,0 +1,52 @@
+$ node build.mjs >/dev/null 2>&1; node tools/texlate.cjs dist medium 25 > texlate.txt 2>&1; grep -v LATE texlate.txt   (limit 25 min)
+step 1 medium: at settle 144 uploaded (three.js count), 128 textures in the scene, 6 of them not uploaded yet
+  count every 3 s: 144 148 150 150 150 150
+  never uploaded in 25 s: 0
+  uploaded and NOT in the scene: 27 (three.js count 150)
+    playerShadowLight.shadowMap [image 512x512, first seen in menu]
+    DFG_LUT [data 16x16, first seen in menu]
+    walker_base [ktx2 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_nrm [image 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_orm [ktx2 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_base [ktx2 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_nrm [image 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_orm [ktx2 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_base [ktx2 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_nrm [image 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_orm [ktx2 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_base [ktx2 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_nrm [image 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_orm [ktx2 1024x1024, first seen in menu, mimeType/shared/warm]
+    .shadowMap [image 2048x2048, first seen in base]
+    e8e48d3a [data 16x16, first seen in base]
+    b9b40b86 [image 5968x1, first seen in base]
+    4a32dfb8 [image 250x1, first seen in base]
+    32da44e3 [image 2046x1, first seen in base]
+    785150b9 [image 8192x2, first seen in base]
+    84b4d953 [image 136x1, first seen in base]
+    f8e29491 [data 16x16, first seen in base]
+    31dd94cc [data 16x16, first seen in base]
+    35fceeac [data 16x16, first seen in base]
+    eddb0c01 [data 16x16, first seen in base]
+    0b200b4d [data 16x16, first seen in base]
+    0ff34772 [data 16x16, first seen in base]
+step 2 medium: at settle 133 uploaded (three.js count), 128 textures in the scene, 5 of them not uploaded yet
+  count every 3 s: 133 137 138 138 138 138
+  never uploaded in 25 s: 0
+  uploaded and NOT in the scene: 15 (three.js count 138)
+    playerShadowLight.shadowMap [image 512x512, first seen in menu]
+    DFG_LUT [data 16x16, first seen in menu]
+    .shadowMap [image 2048x2048, first seen in base]
+    92397d33 [data 16x16, first seen in base]
+    7d1aade1 [image 5968x1, first seen in base]
+    f7882246 [image 250x1, first seen in base]
+    418874af [image 2046x1, first seen in base]
+    2210c919 [image 8192x2, first seen in base]
+    20389ab7 [image 136x1, first seen in base]
+    0d52ce15 [data 16x16, first seen in base]
+    db91ebc5 [data 16x16, first seen in base]
+    7090d44e [data 16x16, first seen in base]
+    18a93f57 [data 16x16, first seen in base]
+    d48b01ba [data 16x16, first seen in base]
+    4906837d [data 16x16, first seen in base]
+exit code 0
