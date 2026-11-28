@@ -1,0 +1,17 @@
+$ node tools/texlate.cjs dist medium 60 > texlate.txt 2>&1; node tools/wearcheck.cjs 40 > wear.txt 2>&1; cat texlate.txt wear.txt   (limit 40 min)
+step 1 medium: at settle 100 uploaded (three.js count), 128 textures in the scene, 38 of them not uploaded yet
+  count every 3 s: 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100
+  never uploaded in 60 s: 38 e.g. b04eba47 (map) <- Sprite<Group<Scene | cbab1eb3 (map) <- Sprite<Group<Scene | 8d020acd (map) <- Mesh<Group<Group<Scene | 0b339069 (map) <- Mesh<Group<Group<Scene | f4b67022 (map) <- Mesh<Group<Group<Scene | 8985d6e4 (map) <- Sprite<Group<Scene
+step 2 medium: at settle 98 uploaded (three.js count), 128 textures in the scene, 40 of them not uploaded yet
+  count every 3 s: 98 98 98 98 98 98 98 98 98 98 98 98 98 98 98 98
+  never uploaded in 60 s: 40 e.g. 04755c1e (map) <- Sprite<Group<Scene | 4c09b451 (map) <- Sprite<Group<Scene | ce08205c (map) <- Mesh<Group<Group<Scene | 8408831b (map) <- Mesh<Group<Group<Scene | 7eeaeb6e (map) <- Mesh<Group<Group<Scene | 78e39249 (map) <- Sprite<Group<Scene
+PASS walker: 40 machines, 40 merged draws, 26 hidden parts inside them, 0 still drawn
+PASS lurcher: 40 machines, 40 merged draws, 22 hidden parts inside them, 0 still drawn
+PASS hauler: 40 machines, 80 merged draws, 14 hidden parts inside them, 0 still drawn
+PASS stilt: 40 machines, 80 merged draws, 39 hidden parts inside them, 0 still drawn
+PASS lantern: 40 machines, 40 merged draws, 0 hidden parts inside them, 0 still drawn
+PASS ticks: 40 machines, 120 merged draws, 0 hidden parts inside them, 0 still drawn
+PASS warden: 40 machines, 80 merged draws, 26 hidden parts inside them, 0 still drawn
+PASS lost parts seen inside merged draws: 127
+PASS no page errors
+exit code 0

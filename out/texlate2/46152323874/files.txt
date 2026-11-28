@@ -1,0 +1,2 @@
+texlate.txt 927
+wear.txt 667

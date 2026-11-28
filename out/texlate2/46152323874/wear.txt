@@ -1,0 +1,9 @@
+PASS walker: 40 machines, 40 merged draws, 26 hidden parts inside them, 0 still drawn
+PASS lurcher: 40 machines, 40 merged draws, 22 hidden parts inside them, 0 still drawn
+PASS hauler: 40 machines, 80 merged draws, 14 hidden parts inside them, 0 still drawn
+PASS stilt: 40 machines, 80 merged draws, 39 hidden parts inside them, 0 still drawn
+PASS lantern: 40 machines, 40 merged draws, 0 hidden parts inside them, 0 still drawn
+PASS ticks: 40 machines, 120 merged draws, 0 hidden parts inside them, 0 still drawn
+PASS warden: 40 machines, 80 merged draws, 26 hidden parts inside them, 0 still drawn
+PASS lost parts seen inside merged draws: 127
+PASS no page errors
