@@ -55,6 +55,8 @@ try { renderer = new THREE.WebGLRenderer({ canvas: cvs, antialias: Q.smooth, ste
 // LAG FIX Nov 19 (CPU profile of the night: 30 % of the time in getProgramInfoLog): three.js reads every shader's compile log after building it, which makes the page
 // wait for the driver. Players skip that read (CONFIG.lag.shaderLog); the scripted checks keep it so a broken shader still fails them (?cards=1 perf runs measure as a player)
 if (QUALITY === 'high') ktx2Init(renderer);
+// debug only (?texlog=1, tools/texlate.cjs): every texture three.js is handed is kept in window.__texSeen with the game state at that time, to name uploaded textures outside the scene
+try { if (new URLSearchParams(location.search).get('texlog') === '1') { const P = renderer.properties, g0 = P.get, seen = window.__texSeen = new Map(); P.get = (o) => { if (o && o.isTexture && !seen.has(o)) seen.set(o, (window.__game && window.__game.state) || 'load'); return g0(o); }; } } catch (e) { /* no log */ }
 try { renderer.debug.checkShaderErrors = CONFIG.lag.shaderLog || (!!navigator.webdriver && new URLSearchParams(location.search).get('cards') !== '1'); } catch (e) { /* keep the default */ }
 // LAG FIX Nov 19 (owner 09:50; profile: shader switching about 9 % of the night frame): solid things are drawn grouped by the shader they need (a key made from the
 // material's kind and the maps and switches that pick its shader), then by material and distance as before. Solid surfaces hide each other by depth, so the order

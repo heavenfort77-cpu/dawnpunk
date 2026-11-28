@@ -16,7 +16,7 @@ const LIST = () => { const g = window.__game, R = typeof g.renderer === 'functio
     let p = o, chain = []; while (p && chain.length < 4) { chain.push(p.name || p.type); p = p.parent; } e.users.add(chain.join('<')); } } });
   return { count: R.info.memory.textures, list: [...seen.entries()].map(([id, e]) => ({ id, nm: e.nm, up: e.up, users: [...e.users].slice(0, 3) })) }; };
 (async () => {
-  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const url = 'http://127.0.0.1:' + srv.address().port + '/index.html?quality=' + TIER + '&film=0';
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const url = 'http://127.0.0.1:' + srv.address().port + '/index.html?quality=' + TIER + '&film=0&texlog=1';
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
   for (let step = 1; step <= 2; step++) { const ctx = await b.newContext({ viewport: { width: 1280, height: 720 } }), p = await ctx.newPage();
     await p.addInitScript(() => { try { localStorage.clear(); localStorage.setItem('dawnpunk.drill', '{"skip":true}'); } catch (e) { } window.__fakeLock = true; });
@@ -30,6 +30,12 @@ const LIST = () => { const g = window.__game, R = typeof g.renderer === 'functio
     console.log(`  count every 3 s: ${series.join(' ')}`);
     for (const x of late.values()) console.log(`  LATE +${x.at} s: ${x.nm} <- ${x.users.join(' | ')}`);
     const still = (await p.evaluate(LIST)).list.filter((x) => !x.up); console.log(`  never uploaded in ${SECS} s: ${still.length}` + (still.length ? ' e.g. ' + still.slice(0, 6).map((x) => x.nm + ' <- ' + x.users[0]).join(' | ') : ''));
+    const ex = await p.evaluate(() => { const g = window.__game, R = typeof g.renderer === 'function' ? g.renderer() : g.renderer, P = R.properties, inS = new Set(); g.scene.traverse((o) => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) for (const k in m) if (m[k] && m[k].isTexture) inS.add(m[k]); });
+      if (g.scene.background && g.scene.background.isTexture) inS.add(g.scene.background); if (g.scene.environment) inS.add(g.scene.environment);
+      const out = []; for (const [t, st] of window.__texSeen || []) { if (inS.has(t) || !P.has(t) || !P.get(t).__webglInit) continue; const im = t.image || {}, kind = t.isRenderTargetTexture ? 'target' : t.isCompressedTexture ? 'ktx2' : t.isDataTexture ? 'data' : t.isCanvasTexture ? 'canvas' : 'image';
+        out.push((t.name || (im.currentSrc || im.src ? String(im.currentSrc || im.src).split('/').pop().slice(0, 40) : t.uuid.slice(0, 8))) + ' [' + kind + ' ' + (im.width || 0) + 'x' + (im.height || 0) + ', first seen in ' + st + (Object.keys(t.userData).length ? ', ' + Object.keys(t.userData).join('/') : '') + ']'); }
+      return { n: out.length, count: R.info.memory.textures, out }; });
+    console.log(`  uploaded and NOT in the scene: ${ex.n} (three.js count ${ex.count})`); for (const x of ex.out) console.log('    ' + x);
     await ctx.close(); }
   await b.close(); srv.close();
 })().catch((e) => { console.log('ERROR ' + String(e && e.message || e).slice(0, 300)); process.exit(1); });
