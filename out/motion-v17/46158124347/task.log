@@ -1,0 +1,6 @@
+$ sed -i 's|st.phase += dt / (G.cycle \* (st.rateS \|\| st.rate));|st.phase += dt / (G.cycle * st.rate);|; s/G.cycle \* (st.rateS || st.rate)/G.cycle * st.rate/g' src/people.js && sed -i -E '160,161s/vary: 0\.04/vary: 0.02/' src/config.js && sed -i 's/rateEase: 0.2/rateEase: 0.15/' src/config.js && grep -c 'vary: 0.02' src/config.js && node build.mjs >/dev/null 2>&1 && node tools/animcheck.cjs high > anim.txt 2>&1; node tools/humanmotioncheck.cjs high dist/index_single.html > hm.txt 2>&1; grep -H -E '^(FAIL|SOME|ALL)' anim.txt hm.txt   (limit 40 min)
+2
+anim.txt:ALL PASS
+hm.txt:FAIL Wen (researcher) snaps (one-sample jump over both neighbours): worst calf_l 0.57 cm (limit 0.56 cm) at 34.33 s (bram:circleBack), 1 over
+hm.txt:SOME FAILED
+exit code 0
