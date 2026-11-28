@@ -1,0 +1,15 @@
+visit 1: three.js count 140, labelled 145
+visit 2: three.js count 153, labelled 158
+visit 3: three.js count 153, labelled 158
+DIFF visit 1 -> 2
+  +1 walker_base 1024x1024 @play <- not in scene
+  -1 wGKyB3i7naWpgAAAABJRU5ErkJggg== 256x256 @play <- not in scene
+  -1 HzxN5tCSgTJtAAAAAElFTkSuQmCC 256x256 @play <- not in scene
+  -1 w8eFY2CRrTLmgAAAABJRU5ErkJggg== 256x256 @play <- not in scene
+  -1 NS7k8OBggQ4KgIAQAYY525XC4fjAkPEOAoRCqVKg 256x256 @play <- not in scene
+  +6 tex 1024x1024 @play <- not in scene
+  +7 tex 512x512 @play <- not in scene
+  +1 tex 256x256 @play <- not in scene
+  +1 walker_nrm 1024x1024 @play <- not in scene
+  +1 walker_orm 1024x1024 @play <- not in scene
+DIFF visit 2 -> 3
