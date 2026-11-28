@@ -1,0 +1,11 @@
+$ git fetch -q origin next12 --depth=1 && git show FETCH_HEAD:tools/wearcheck.cjs > tools/wearcheck.cjs && node tools/wearcheck.cjs 40 > wear.txt 2>&1; cat wear.txt   (limit 30 min)
+FAIL walker: 40 machines, 40 merged draws, 26 hidden parts inside them, 26 still drawn (worst scale 1.000: fore0_m <- fore0 scale 1.000 | ramr_elbow0 <- fore0 scale 1.000 | fore1_m <- fore1 scale 1.000)
+FAIL lurcher: 40 machines, 40 merged draws, 22 hidden parts inside them, 22 still drawn (worst scale 1.000: fore0_m <- fore0 scale 1.000 | ramr_elbow0 <- fore0 scale 1.000 | fore0_m <- fore0 scale 1.000)
+FAIL hauler: 40 machines, 80 merged draws, 14 hidden parts inside them, 14 still drawn (worst scale 1.000: fore1_m <- fore1 scale 1.000 | ramr_elbow1 <- fore1 scale 1.000 | fore0_m <- fore0 scale 1.000)
+FAIL stilt: 40 machines, 80 merged draws, 39 hidden parts inside them, 39 still drawn (worst scale 1.000: fore0_m_1 <- fore0_m scale 1.000 | ramr_elbow0 <- fore0 scale 1.000 | fore0_m_2 <- fore0_m scale 1.000)
+PASS lantern: 40 machines, 40 merged draws, 0 hidden parts inside them, 0 still drawn
+PASS ticks: 40 machines, 120 merged draws, 0 hidden parts inside them, 0 still drawn
+FAIL warden: 40 machines, 80 merged draws, 26 hidden parts inside them, 26 still drawn (worst scale 1.000: fore0_m <- fore0 scale 1.000 | ramr_elbow0 <- fore0 scale 1.000 | fore0_m <- fore0 scale 1.000)
+PASS lost parts seen inside merged draws: 127
+PASS no page errors
+exit code 0
