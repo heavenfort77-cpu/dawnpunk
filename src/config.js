@@ -164,7 +164,8 @@ export const CONFIG = {
     // (gait.child.stepLift: a child lifts its foot higher in a pivot step than turn.stepLift, its legs being short)
     turn: { lead: 0.15, follow: [0.16, 0.2, 0.26], stepStart: 0.4, predict: 0.8, minStep: 0.14, maxStep: 1.15, twist: 0.6, chestTwist: 0.45, headMax: 1.1, stepLift: 0.34, stepSway: 0.02, near: 6, far: 7, back: 2.5, maxSpeed: [5.5, 5.5, 4.5] },
     idle: { shift: [3.5, 6.5], move: 1.4, slow: 7.5, slowShare: 0.35, hip: 0.025, roll: 0.03, knee: 0.14, breath: 4.2, chest: 0.012, look: 0.07 },
-    settle: { armHz: 3.6, armDamp: 0.5, foreHz: 3.2, foreDamp: 0.35, handHz: 2.6, handDamp: 0.3, inertia: 0.35, headHz: 2.0, headDamp: 0.5, leanHz: 1.3, leanDamp: 0.55 },
+    // inertia 0.45 (was 0.35, Nov 28): Oko's forearm and hand settled 0.13 s after the stop, under the 0.15 s animcheck asks (task motion-v1: 0.17 s)
+    settle: { armHz: 3.6, armDamp: 0.5, foreHz: 3.2, foreDamp: 0.35, handHz: 2.6, handDamp: 0.3, inertia: 0.45, headHz: 2.0, headDamp: 0.5, leanHz: 1.3, leanDamp: 0.55 },
     // carryLean (Nov 20): the body leans back this many rad while carrying a crate in front; carrySpeed 0.85 -> 0.8 (shorter steps at the same stride time)
     // carryArm, carryFore (owner Nov 22: a carrier's head was inside the crate): how far (rad) the upper arms reach forward and the forearms bend up when carrying.
     // Were 0.75 and 0.9: the forearms pointed up and the hands, and so the crate between them, sat at chin height, the face inside the box (tools/crateprobe.cjs)
