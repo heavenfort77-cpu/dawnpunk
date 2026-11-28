@@ -1,0 +1,7 @@
+$ node build.mjs >/dev/null 2>&1; node tools/texreload.cjs dist medium 5 > tr.txt 2>&1; cut -c1-200 tr.txt   (limit 25 min)
+fresh load: three.js count 132
+reload after a night: three.js count 138
+  +2 walker_base 1024x1024 @menu <- not in scene
+  +2 walker_nrm 1024x1024 @menu <- not in scene
+  +2 walker_orm 1024x1024 @menu <- not in scene
+exit code 0
