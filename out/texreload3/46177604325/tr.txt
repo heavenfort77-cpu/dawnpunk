@@ -1,0 +1,8 @@
+fresh load: three.js count 153
+reload after a night: three.js count 153
+  -3 walker_base 1024x1024 @menu <- not in scene
+  -3 walker_nrm 1024x1024 @menu <- not in scene
+  -3 walker_orm 1024x1024 @menu <- not in scene
+  +3 walker_base 1024x1024 @base <- not in scene
+  +3 walker_nrm 1024x1024 @base <- not in scene
+  +3 walker_orm 1024x1024 @base <- not in scene
