@@ -1,0 +1,9 @@
+$ node build.mjs >/dev/null 2>&1; node tools/texlate.cjs dist medium 10 > texlate.txt 2>&1; grep -E '^(step|DIFF|  only|  count)' texlate.txt   (limit 25 min)
+step 1 medium: at settle 98 uploaded (three.js count), 110 textures in the scene, 22 of them not uploaded yet
+  count every 3 s: 98 98 99
+step 2 medium: at settle 100 uploaded (three.js count), 110 textures in the scene, 20 of them not uploaded yet
+  count every 3 s: 100 100 101
+DIFF uploaded textures step 1 104, step 2 106
+  only step 2 x1: tex 512x256 @base <- Mesh<Group<Group<Scene
+  only step 2 x1: tex 512x256 @base <- Mesh<Group<Group<Group
+exit code 0

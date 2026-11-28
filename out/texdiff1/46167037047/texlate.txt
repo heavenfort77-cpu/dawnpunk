@@ -1,0 +1,43 @@
+step 1 medium: at settle 98 uploaded (three.js count), 110 textures in the scene, 22 of them not uploaded yet
+  count every 3 s: 98 98 99
+  LATE +10 s: a6e2c449 (map) <- Mesh<Group<Group<Scene
+  never uploaded in 10 s: 21 e.g. 9e1f47fd (map) <- Mesh<Group<Group<Scene | 87c3401f (map) <- Mesh<Group<Group<Scene | 983883b4 (map) <- Mesh<Group<Group<Scene | d4df328e (map) <- Mesh<Group<Group<Scene | 0cd3bb95 (map) <- Sprite<Group<Group<Group | skin_normal (normalMap) <- body<rig<Scene<Group
+  uploaded and NOT in the scene: 15 (three.js count 99)
+    playerShadowLight.shadowMap [image 512x512, first seen in menu]
+    DFG_LUT [data 16x16, first seen in menu]
+    .shadowMap [image 2048x2048, first seen in base]
+    924e0929 [data 16x16, first seen in base]
+    02cb5699 [image 5968x1, first seen in base]
+    e136c339 [image 250x1, first seen in base]
+    f8b6de86 [image 2046x1, first seen in base]
+    96116381 [image 8192x2, first seen in base]
+    340de13f [image 136x1, first seen in base]
+    b24640d8 [data 16x16, first seen in base]
+    5cf696be [data 16x16, first seen in base]
+    6d0f3073 [data 16x16, first seen in base]
+    4bf1a7c0 [data 16x16, first seen in base]
+    3b2ec6d2 [data 16x16, first seen in base]
+    5a97c925 [data 16x16, first seen in base]
+step 2 medium: at settle 100 uploaded (three.js count), 110 textures in the scene, 20 of them not uploaded yet
+  count every 3 s: 100 100 101
+  LATE +11 s: 9661c53d (map) <- Mesh<Group<Group<Scene
+  never uploaded in 10 s: 19 e.g. 1c44f3f1 (map) <- Mesh<Group<Group<Scene | 8adf418e (map) <- Mesh<Group<Group<Scene | 1e7ba963 (map) <- Mesh<Group<Group<Scene | 88329236 (map) <- Mesh<Group<Group<Scene | f0381523 (map) <- Sprite<Group<Group<Group | skin_normal (normalMap) <- body<rig<Scene<Group
+  uploaded and NOT in the scene: 15 (three.js count 101)
+    playerShadowLight.shadowMap [image 512x512, first seen in menu]
+    DFG_LUT [data 16x16, first seen in menu]
+    .shadowMap [image 2048x2048, first seen in base]
+    7c367304 [data 16x16, first seen in base]
+    fc3108a1 [image 5968x1, first seen in base]
+    1a48b25a [image 250x1, first seen in base]
+    1209c707 [image 2046x1, first seen in base]
+    b7520d46 [image 8192x2, first seen in base]
+    4b7be85c [image 136x1, first seen in base]
+    c04f81e9 [data 16x16, first seen in base]
+    e71ebca6 [data 16x16, first seen in base]
+    7636de51 [data 16x16, first seen in base]
+    78e61d16 [data 16x16, first seen in base]
+    770de8f5 [data 16x16, first seen in base]
+    c9c5b921 [data 16x16, first seen in base]
+DIFF uploaded textures step 1 104, step 2 106
+  only step 2 x1: tex 512x256 @base <- Mesh<Group<Group<Scene
+  only step 2 x1: tex 512x256 @base <- Mesh<Group<Group<Group
