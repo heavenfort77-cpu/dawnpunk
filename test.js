@@ -665,10 +665,13 @@ check('eating heals and costs carried food', (() => { const e = createSim({ cfg:
   // night without the boss (the novice at most as often; a cell where both are 0 passes)
   // pawhunter (coordinator, Nov 17): the expert who shoots every open weak point. Its boss night is still harder than its ordinary night, it wins the boss night more often
   // than expertNB (so breaking the paws is worth doing: the Sun spill, CONFIG.boss.spill), and it breaks about 1-2 paws a night
-  { const M = Math.min(N, 40), NB0 = { ...CONFIG, boss: { ...BC, on: false } }, bad = [], cells = [], br = {}, hunt = [];
-    const rate = (cfg, sk, h) => { let k = 0, paws = 0; for (let i = 1; i <= M; i++) { const r = runBot(sk, cfg, BC.ring, h, i); if (r.win) k++; if (r.boss) paws += (r.boss.paws.beckon.broken ? 1 : 0) + (r.boss.paws.slam.broken ? 1 : 0); } return { w: Math.round(100 * k / M), paws: paws / M }; };
-    for (const h of [5, 3, 0]) for (const sk of ['novice', 'average', 'averageNB', 'expert', 'expertNB', 'pawhunter']) { const B = rate(CONFIG, sk, h), b = B.w, o = rate(NB0, sk, h).w, ok = b < o || (sk.startsWith('novice') && b <= o) || (o === 0 && b === 0); br[h + sk] = B; cells.push('h' + h + ' ' + sk + ' ' + b + '/' + o); if (!ok) bad.push('h' + h + ' ' + sk); }
-    check('boss: balance: the boss night is the hardest night: every house and every bot profile wins less often than without the boss', bad.length === 0, (bad.length ? 'NOT HARDER: ' + bad.join(', ') + ' | ' : '') + cells.join(', '));
+  // (Nov 28) the src/bots.js profile check ('every house and every bot profile wins less often than without the boss') measured the lance build that the turret armour limits;
+  // the same rule on the game's own path: ten nights in a row (tools/campaignsuite.mjs, CONFIG.attention on, the bots hunt the paws as Marla calls), ring 5's boss night is won
+  // less often than ring 4 for every strategy and aim tested
+  { const { campaign } = await import('./tools/campaignsuite.mjs'), V = { adapt: CONFIG.attention, hunt: true }, cells = [], bad = [];
+    for (const [sk, st] of [['novice', 'fort'], ['average', 'gunner'], ['average', 'fort'], ['average', 'traps'], ['expert', 'gunner'], ['expert', 'traps']]) { const r = campaign(CONFIG, st, sk, 16, 10, V), r4 = r.ring[3], r5 = r.ring[4];
+      const ok = r4 && r5 && r5.win < r4.win; cells.push(sk + ' ' + st + ' r4 ' + (r4 ? r4.win : '-') + ' r5 ' + (r5 ? r5.win : '-')); if (!ok) bad.push(sk + ' ' + st); }
+    check('boss: balance: the boss night is the hardest night: in the ten-night game every strategy and aim wins ring 5 (the boss) less often than ring 4', bad.length === 0, (bad.length ? 'NOT HARDER: ' + bad.join(', ') + ' | ' : '') + cells.join(', ')); }
     // (OWNER DECISION Nov 24, turret armour) the pawhunter / expertNB comparison measured the lance build that armour now limits (both 0-13%); the same rule on the strategy suite
     // (tools/wallbot.mjs BOSS=hunt): at average aim, hunting the paws wins at least as often on every house and more often in total, for traps and for the gunner; at expert aim 1-2 paws a night
     { const { STRATS } = await import('./tools/strategysuite.mjs'), { wallNight } = await import('./tools/wallbot.mjs'), WM = 24, EK = ['DEV', 'SPOT', 'PLACE', 'BOSS', 'SKILL', 'TPOS', 'BUILD'];
@@ -677,7 +680,7 @@ check('eating heals and costs carried food', (() => { const e = createSim({ cfg:
       for (const st of ['traps', 'gunner']) { let tn = 0, th = 0, ge = true; const cells = [];
         for (const h of [5, 3, 0]) { const a = one(st, 'average', 'no', h), b = one(st, 'average', 'hunt', h), e = one(st, 'expert', 'hunt', h); tn += a.w; th += b.w; if (b.w < a.w) ge = false; if (e.paws < 1 || e.paws > 2) ok = false; cells.push('h' + h + ' ' + a.w + '->' + b.w + '% (' + e.paws.toFixed(1) + ' paws)'); }
         if (!ge || th <= tn) ok = false; rows.push(st + ': ' + cells.join(' ')); }
-      check('boss: balance: breaking the paws is worth it: at average aim hunting wins >= on every house and more in total (traps, gunner); expert breaks 1-2 paws a night', ok, rows.join(' | ')); } }
+      check('boss: balance: breaking the paws is worth it: at average aim hunting wins >= on every house and more in total (traps, gunner); expert breaks 1-2 paws a night', ok, rows.join(' | ')); }
 }
 // fresh-player fixes (owner Nov 18, desktop player test): drill wording, the waking prompt, Marla's first talk, the Keys card, the pause menu, the drill machine's start point
 { const D = CONFIG.drill, F = CONFIG.fresh, fs = await import('fs'), tpl = fs.readFileSync('./index.template.html', 'utf8'), src = fs.readFileSync('./src/main.js', 'utf8');

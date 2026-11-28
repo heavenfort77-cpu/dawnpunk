@@ -106,6 +106,7 @@ export function createBoss(s, cfg, opts, api) {
     const P = B.paws[id]; P.hits += n; ev('hit', { id, hits: P.hits });
     if (P.hits >= W.pawHits && !P.broken) {
       P.broken = true; ev('break', { id }); say('paw'); spill(C.spill.paw);
+      if (id === 'beckon' && C.empower) for (const g of s.gloom) if (g.empowered) { g.hp /= C.empower.hp; g.maxhp /= C.empower.hp; g.empowered = false; } // EMPOWER ends: the Gloom alive lose the extra health
       if (B.act && B.act.kind === (id === 'beckon' ? 'summon' : 'slam')) { B.act = null; B.phase = 'idle'; }
       if (B.paws.beckon.broken && B.paws.slam.broken) { ev('coreOpen'); say('core'); }
       return true;

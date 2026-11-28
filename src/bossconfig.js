@@ -63,9 +63,12 @@ export const BOSS_CONFIG = {
   // endNight: breaking the core ends the night at once after the collapse (false: it lies in a heap and the night goes on to dawn, with its waves)
   dawn: { hold: 4.5 }, wreck: { hold: 4.5, endNight: false, throe: 4 },
   // SUN SPILL at once into the player's battery (capped by CONFIG.player.energyCap) when a paw or the coin-core breaks: breaking them costs about 7 and 13 cannon shots, so this makes the hunt worth doing (tuned with the pawhunter bot: src/bots.js)
-  // (Nov 24, turret armour) at paw 18 hunting no longer pays for the strategy bots (test.js 'breaking the paws is worth it' FAILS); paw 40 makes it pay but then the boss night is not
-  //   the hardest night for the src/bots.js profiles. Boss tuning is open (docs/turret-fairness-panel.md), so 18 is kept.
-  spill: { paw: 18, core: 20 },
+  // (Nov 28, owner: 'balance out the Gloom and boss') paw 18 -> 40: with the turret armour, hunting at 18 cost more Sun than it gave back (strategy bots, tools/bosstune.mjs:
+  //   average traps 56->41% on the small house when hunting); at 40 it pays on every house (traps 56->66 / 31->47 / 13->31%, gunner 59->66 / 22->25 / 31->44%) and in the
+  //   ten-night game (tools/campaignsuite.mjs HUNT=1) the boss night stays the hardest night for every strategy and aim; average aim first beats it on nights 6-7
+  spill: { paw: 40, core: 20 },
+  // EMPOWER (off: not set): { hp, dmg } x on new Gloom's health and strike while the beckoning paw stands (src/sim.js empOn). Measured Nov 28 and not used: even 1.03 / 1.03 moved
+  //   average aim's first boss win from night 6-7 to night 8-9
   // BONUS on a won night (fits the economy: about one Workshop upgrade for the full break): per broken paw, for the broken coin-core
   bonus: { paw: { ess: 5, food: 2 }, core: { ess: 10, food: 4 } },
   // Marla, at most 44 characters each (test.js checks): rise, first slam warning, first summon, a paw broken, the core open, dawn
