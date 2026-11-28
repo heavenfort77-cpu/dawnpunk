@@ -115,7 +115,9 @@ async function settle(p, capS) { const ok = await waitFor(p, SETTLED, undefined,
 const gpu = (p) => p.evaluate(() => { const m = window.__game.gpu(); return { geometries: m.geometries, textures: m.textures }; });
 // (OWNER DECISION Nov 23 13:10) tier_change reads the counts once the sharp pictures have arrived (KTX2 pictures arrive after the base is up: read in flight, the
 // count moved 42 -> 76 -> 64 -> 105 over 30 s on one page); waits at most 90 s, and says so if they never settle
-const gpuSettled = async (p, t, what) => { for (let k = 0; k < 180; k++) { const ok = await p.evaluate(() => { const q = window.__game.quality().hi; return q.ok + q.failed >= q.asked; }).catch(() => true); if (ok) break; if (k === 179) t.info(what + ': sharp pictures still arriving after 90 s'); await p.waitForTimeout(500); } await p.waitForTimeout(500); return gpu(p); };
+// (Nov 28) and the desktop Gloom models (quality().glbLoading), as the game's own film wait does (src/main.js FILM_KINDS / hiPending): their maps go to the GPU when they land
+// (warmMaps), so read before they land the base count was 12 textures short (tools/texlate.cjs texlate4: walker/lurcher/... base, nrm, orm first seen in the menu on one load only)
+const gpuSettled = async (p, t, what) => { for (let k = 0; k < 180; k++) { const ok = await p.evaluate(() => { const q = window.__game.quality().hi; return q.ok + q.failed >= q.asked && !(window.__game.quality().glbLoading > 0); }).catch(() => true); if (ok) break; if (k === 179) t.info(what + ': sharp pictures still arriving after 90 s'); await p.waitForTimeout(500); } await p.waitForTimeout(500); return gpu(p); };
 const heap = (p) => p.evaluate(() => { if (window.gc) { window.gc(); window.gc(); } return performance.memory ? performance.memory.usedJSHeapSize : -1; });
 const grew = (a, b, pct, slack) => b > a * (1 + pct) + (slack || 0);
 const MB = (b) => (b / 1048576).toFixed(1) + ' MB';
