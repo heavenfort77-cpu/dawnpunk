@@ -157,8 +157,8 @@ export const CONFIG = {
     // (OWNER Nov 20 14:08: walk arms, feet, body unnatural) man / woman: swing knee 0.85 / 0.8 -> 0.62 / 0.6, lean 0.04 / 0.02 -> 0.07 / 0.05, sway, roll, twist up,
     // woman arm 0.32 -> 0.4; motion.heelRise 0.16 -> 0.1, walkCrouch 0.09 -> 0.04; settle.armHz 1.7 -> 3.6 (the arm spring sat near the stride rate and lagged the legs)
     gait: {
-      man: { cycle: 1.05, speed: 1.25, stance: 0.6, knee: 0.62, kneeStance: 0.12, arm: 0.75, elbow: 0.22, elbowSwing: 0.25, armOut: 0.05, track: 0.0, sway: 0.026, roll: 0.06, twist: 0.08, drop: 0.55, lean: 0.07, step: 0.5, vary: 0.04 },
-      woman: { cycle: 1.0, speed: 1.15, stance: 0.6, knee: 0.6, kneeStance: 0.1, arm: 0.4, elbow: 0.3, elbowSwing: 0.12, armOut: 0.04, track: 0.035, sway: 0.035, roll: 0.075, twist: 0.07, drop: 0.5, lean: 0.05, step: 0.48, vary: 0.04 },
+      man: { cycle: 1.05, speed: 1.25, stance: 0.6, knee: 0.62, kneeStance: 0.12, arm: 0.75, elbow: 0.22, elbowSwing: 0.25, armOut: 0.05, track: 0.0, sway: 0.026, roll: 0.06, twist: 0.08, drop: 0.55, lean: 0.07, step: 0.5, vary: 0.04, tempoVary: 0.02 },
+      woman: { cycle: 1.0, speed: 1.15, stance: 0.6, knee: 0.6, kneeStance: 0.1, arm: 0.4, elbow: 0.3, elbowSwing: 0.12, armOut: 0.04, track: 0.035, sway: 0.035, roll: 0.075, twist: 0.07, drop: 0.5, lean: 0.05, step: 0.48, vary: 0.04, tempoVary: 0.02 },
       child: { cycle: 0.65, speed: 0.95, stance: 0.58, knee: 0.9, kneeStance: 0.12, arm: 0.1, elbow: 0.35, elbowSwing: 0.05, armOut: 0.22, track: -0.07, sway: 0.035, roll: 0.06, twist: 0.05, drop: 0.6, lean: -0.03, step: 0.36, stepLift: 0.41, vary: 0.05, waddle: 0.07, headBob: 0.04, headHz: 2.6, headDamp: 0.25 },
     },
     // (gait.child.stepLift: a child lifts its foot higher in a pivot step than turn.stepLift, its legs being short)
