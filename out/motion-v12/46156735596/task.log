@@ -1,0 +1,12 @@
+$ sed -i 's|st.phase += dt / (G.cycle \* (st.rateS \|\| st.rate));|st.phase += dt / (G.cycle * st.rate);|; s/G.cycle \* (st.rateS || st.rate)/G.cycle * st.rate/g' src/people.js && sed -i 's/rateEase: 0.2/rateEase: 0.4/' src/config.js && grep -c 'rateEase: 0.4' src/config.js && node build.mjs >/dev/null 2>&1 && node tools/animcheck.cjs high > anim.txt 2>&1; node tools/humanmotioncheck.cjs high dist/index_single.html > hm.txt 2>&1; grep -H -E '^(FAIL|SOME|ALL)' anim.txt hm.txt; grep -h -E 'Tomas \(gatherer\) (pops|stride)|Wen \(researcher\) (pops|stride)' hm.txt | cut -c1-120   (limit 40 min)
+1
+anim.txt:ALL PASS
+hm.txt:FAIL Ines (hunter) snaps (one-sample jump over both neighbours): worst calf_r 1.40 cm (limit 1.39 cm) at 44.60 s (pip:approach), 1 over
+hm.txt:FAIL Tomas (gatherer) pops (bone speed): worst calf_r 4.21 m/s (7.0 cm in one sample, limit 4.13 m/s) at 78.03 s (oko:far), 2 samples over
+hm.txt:FAIL Wen (researcher) pops (bone speed): worst calf_l 3.45 m/s (5.8 cm in one sample, limit 3.44 m/s) at 63.33 s (pip:far), 1 samples over
+hm.txt:SOME FAILED
+FAIL Tomas (gatherer) pops (bone speed): worst calf_r 4.21 m/s (7.0 cm in one sample, limit 4.13 m/s) at 78.03 s (oko:fa
+PASS Tomas (gatherer) stride / ground speed: median 1.00 (stride time 1.05 s), worst 0.92 at 46.35 s (pip:approach) over
+FAIL Wen (researcher) pops (bone speed): worst calf_l 3.45 m/s (5.8 cm in one sample, limit 3.44 m/s) at 63.33 s (pip:fa
+PASS Wen (researcher) stride / ground speed: median 0.96 (stride time 0.97 s), worst 0.94 at 29.33 s (bram:circle) over 
+exit code 0
