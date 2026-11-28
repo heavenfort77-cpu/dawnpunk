@@ -1,0 +1,7 @@
+$ sed -i 's/tempoVary: 0.02/tempoVary: 0.025/g' src/config.js && grep -c 'tempoVary: 0.025' src/config.js && node build.mjs >/dev/null 2>&1 && node tools/animcheck.cjs high > anim.txt 2>&1; node tools/humanmotioncheck.cjs high dist/index_single.html > hm.txt 2>&1; grep -H -E '^(FAIL|SOME|ALL)' anim.txt hm.txt   (limit 40 min)
+2
+anim.txt:ALL PASS
+hm.txt:FAIL Tomas (gatherer) pops (bone speed): worst calf_r 4.25 m/s (7.1 cm in one sample, limit 4.13 m/s) at 65.62 s (oko:talk), 1 samples over
+hm.txt:FAIL Tomas (gatherer) at 30 fps: pop 4.13 m/s (calf_r at 65.63 s (oko:talk)), snap 1.19 cm (limit 2.22), turn change 1912 deg/s2, head change 4065 deg/s2, foot slide 1.2 cm in 1 s
+hm.txt:SOME FAILED
+exit code 0
