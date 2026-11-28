@@ -1,0 +1,7 @@
+$ sed -i 's|st.phase += dt / (G.cycle \* (st.rateS \|\| st.rate));|st.phase += dt / (G.cycle * st.rate);|' src/people.js && grep -c 'G.cycle \* st.rate);' src/people.js && node build.mjs >/dev/null 2>&1 && node tools/animcheck.cjs high > anim.txt 2>&1; node tools/humanmotioncheck.cjs high dist/index_single.html > hm.txt 2>&1; grep -H -E '^(FAIL|SOME|ALL)' anim.txt hm.txt   (limit 40 min)
+1
+anim.txt:ALL PASS
+hm.txt:FAIL Tomas (gatherer) pops (bone speed): worst calf_r 4.23 m/s (7.0 cm in one sample, limit 4.13 m/s) at 78.03 s (oko:far), 3 samples over
+hm.txt:FAIL Wen (researcher) pops (bone speed): worst calf_l 3.51 m/s (5.9 cm in one sample, limit 3.44 m/s) at 63.33 s (pip:far), 1 samples over
+hm.txt:SOME FAILED
+exit code 0
