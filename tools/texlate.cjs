@@ -9,7 +9,7 @@ const srv = http.createServer((q, r) => { let f; try { f = path.join(DIST, decod
   if (!f.startsWith(DIST) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   r.writeHead(200, { 'Content-Type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
 // in the page: every texture reachable from the scene, with the objects that use it, and whether three.js has uploaded it
-const LIST = () => { const g = window.__game, R = g.renderer(), S = g.scene, seen = new Map();
+const LIST = () => { const g = window.__game, R = typeof g.renderer === 'function' ? g.renderer() : g.renderer, S = g.scene, seen = new Map();
   S.traverse((o) => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) for (const k in m) { const t = m[k]; if (t && t.isTexture) {
     const nm = t.name || (t.image && (t.image.currentSrc || t.image.src) ? String(t.image.currentSrc || t.image.src).split('/').pop().slice(0, 50) : '') || t.uuid.slice(0, 8);
     let e = seen.get(t.uuid); if (!e) { e = { nm: nm + ' (' + k + ')', up: !!R.properties.get(t).__webglInit, users: new Set() }; seen.set(t.uuid, e); }

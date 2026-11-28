@@ -1736,7 +1736,11 @@ const SPLASH = (() => {
 })();
 function musicTick(dt) { if (!mus.ready) return; const want = !mus.on || document.hidden ? null : state === 'intro' ? (intro && intro.part === 'town' ? 'night' : 'base') : state === 'base' ? 'base' : sim ? (sim.phase === 'night' ? 'night' : 'day') : (run && state === 'play') ? 'day' : mus.cur; if (want !== mus.cur) { mus.cur = want; const a = want && mus.el[want]; if (a && a.paused) { if (a.volume <= 0.001) { try { a.currentTime = 0; } catch (e) { /* not seekable yet */ } } const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); } }
   const top = (paused ? CONFIG.music.pausedVolume : CONFIG.music.volume) * MV.duck(), step = dt / CONFIG.music.fade; for (const k in mus.el) { const a = mus.el[k], tv = k === mus.cur ? top : 0, v = a.volume + Math.max(-step, Math.min(step, tv - a.volume)); a.volume = Math.max(0, Math.min(1, v)); if (k !== mus.cur && a.volume <= 0.001 && !a.paused) a.pause(); } }
-function audio() { try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch (e) { ac = null; } return ac; }
+// (Nov 28) audio() runs every frame (waterSnd.tick): a resume is asked only when none is pending, never while the tab is hidden or the context is closed, and its
+// rejection (iOS 'interrupted') is caught; before, every frame made a new promise and an uncaught rejection while the context was not running
+let acResuming = false;
+const acDone = () => { acResuming = false; };
+function audio() { try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running' && ac.state !== 'closed' && !acResuming && !document.hidden) { acResuming = true; const r = ac.resume(); if (r && r.then) r.then(acDone, acDone); else acResuming = false; } } catch (e) { ac = null; acResuming = false; } return ac; }
 // (owner 13:10, premortem L) the sound comes back after the tab was hidden (the browser suspends it): resumed when the tab shows again, and at the next tap or key in
 // case the browser wants a gesture for it; never started here (only audio() starts it, at the first click as before)
 const acWake = () => { try { if (ac && ac.state !== 'running' && ac.state !== 'closed' && !document.hidden) ac.resume().catch(() => {}); } catch (e) { /* no sound */ } };

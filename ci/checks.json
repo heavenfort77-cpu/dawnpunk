@@ -272,6 +272,16 @@
    "timeout": 100
   },
   {
+   "name": "wearcheck",
+   "script": "tools/wearcheck.cjs",
+   "args": [
+    "40"
+   ],
+   "tier": "desktop",
+   "quality": "high",
+   "timeout": 30
+  },
+  {
    "name": "gloommotioncheck",
    "script": "tools/gloommotioncheck.cjs",
    "args": [

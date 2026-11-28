@@ -440,10 +440,13 @@ function wearAndTear(b, P, face) {
   const stump = (o) => { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const r = Math.min(0.16, Math.max(0.03, o.geometry.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z) * 0.45)), st = grp(o.position.x, o.position.y, o.position.z, o.parent); ball(r * 0.7, DARK(), 0, 0, 0, st, 1, 0.6, 1);
     for (let k = 0; k < 6; k++) { const a = k * 1.047 + rnd(), c = mesh(new THREE.ConeGeometry(r * 0.22, r * (0.5 + rnd()), 4), JOINT(), Math.cos(a) * r * 0.75, 0.01, Math.sin(a) * r * 0.75, st); c.rotation.set((rnd() - 0.5) * 1.2, a, (rnd() - 0.5) * 1.2); }
     seg(st, [0, 0, 0], [r * (rnd() - 0.5) * 2, -r * (1 + rnd()), r * (rnd() - 0.5)], 0.005, rnd() < 0.5 ? WIRE() : flat('wirey', 0xe0c040)); };
+  // gone (Nov 28): hidden AND shrunk to nothing. On desktop the parts are bones of one merged skinned mesh per material (src/glbmerge.js), which kept drawing a hidden
+  // part's vertices (a 'lost' forearm still showed, with its stump on top); a bone scaled to 1e-6 collapses them, as the pistons' ramAims does in src/gloomhi.js
+  const gone = (o) => { o.visible = false; o.scale.setScalar(1e-6); };
   // small parts gone
-  let lost = 0; for (const o of small.sort(() => rnd() - 0.5)) { if (lost >= W.loseMax) break; if (rnd() < W.lose) { o.visible = false; lost++; if (o.material !== BRASS()) stump(o); } }
+  let lost = 0; for (const o of small.sort(() => rnd() - 0.5)) { if (lost >= W.loseMax) break; if (rnd() < W.lose) { if (o.material !== BRASS()) stump(o); gone(o); lost++; } }
   // one forearm torn off: a dark stump, three wires, a spark
-  const arms = P.arms.filter((a) => a.userData.fore); if (arms.length && rnd() < W.arm) { const a = arms[Math.floor(rnd() * arms.length)], f = a.userData.fore; f.visible = false; const st = grp(f.position.x, f.position.y, f.position.z, a); ball(0.05, DARK(), 0, 0, 0, st); for (let k = 0; k < 3; k++) seg(st, [(k - 1) * 0.02, 0, 0], [(k - 1) * 0.06, -0.1 - 0.12 * rnd(), 0.05 * (rnd() - 0.5)], 0.006, k === 1 ? flat('wirey', 0xe0c040) : WIRE()); ball(0.018, glow('amber', 0xffc040), 0, -0.03, 0, st); }
+  const arms = P.arms.filter((a) => a.userData.fore); if (arms.length && rnd() < W.arm) { const a = arms[Math.floor(rnd() * arms.length)], f = a.userData.fore; gone(f); const st = grp(f.position.x, f.position.y, f.position.z, a); ball(0.05, DARK(), 0, 0, 0, st); for (let k = 0; k < 3; k++) seg(st, [(k - 1) * 0.02, 0, 0], [(k - 1) * 0.06, -0.1 - 0.12 * rnd(), 0.05 * (rnd() - 0.5)], 0.006, k === 1 ? flat('wirey', 0xe0c040) : WIRE()); ball(0.018, glow('amber', 0xffc040), 0, -0.03, 0, st); }
   // a machine with no builder-painted casing (the desktop Walker from its Blender model, src/gloomglb.js, carries its wear in its textures) still gets its lean and its dim screen
   if (!meshes.length) { if (!P.low) b.rotation.z += (rnd() - 0.5) * 2 * W.lean; if (rnd() < W.dim) face.userData.dim = 0.55 + 0.3 * rnd(); return; }
   const blot = (r, m, q, sy) => { const o = mesh(new THREE.SphereGeometry(r, 6, 4), m, q.x, q.y, q.z, b); o.scale.set(1, sy, 1); return o; }; // marks are cheap shapes: 48 triangles each
