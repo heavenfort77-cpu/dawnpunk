@@ -2139,12 +2139,12 @@ const warmMaps = (root) => root.traverse((o) => { if (!o.isMesh) return; for (co
 // A texture of something not yet seen (a sprite, a prop behind the camera, a sharp picture that arrived after the base was up) waited for the first look at it, a hitch then,
 // and renderer.info.memory.textures depended on what had happened to be in view (premortem tier_change 98-130 between loads of one build; tools/texlate.cjs: 38-40 of the
 // base's 128 never uploaded in 60 s). Queued delay ms after a scene change (perfRest) and after each sharp picture arrives; nothing is made per frame while it is empty
-const WARMQ = []; let warmI = 0, warmHi = -1;
+const WARMQ = []; let warmI = 0, warmHi = -1, warmSt = '';
 const warmDone = (t) => renderer.properties.get(t).__version === t.version, warmReady = (t) => (t.isCompressedTexture ? !!(t.mipmaps && t.mipmaps.length) : !!(t.image && (t.image.width > 0 || t.image.data)));
 // in the base only (perfcheck 46156737522 visible-only: the warm-up also ran in the few night frames of each visit, and when it caught them decided the night count)
 // visible objects only (perfcheck 46152990166: with hidden ones, pooled machines and later nights' parts, the base count went 155/146/172 over three visits, 127/124/128 before)
 function warmQueue(root) { root.traverseVisible((o) => { const ms = o.material; if (!ms) return; for (const m of Array.isArray(ms) ? ms : [ms]) { if (!m) continue; for (const k in m) { const t = m[k]; if (t && t.isTexture && !t.isRenderTargetTexture && !t.isVideoTexture && t.userData.warmQ !== t.version && !warmDone(t)) { t.userData.warmQ = t.version; WARMQ.push(t); } } } }); }
-function warmSlice(now) { const W = CONFIG.lag.warmTex; if (!W || !W.on) return; const hi = hiState.ok + hiState.failed; if (hi !== warmHi) { warmHi = hi; warmAt = now + W.delay; }
+function warmSlice(now) { const W = CONFIG.lag.warmTex; if (!W || !W.on) return; const hi = hiState.ok + hiState.failed; if (hi !== warmHi || (state === 'base' && warmSt !== 'base')) { warmHi = hi; warmAt = now + W.delay; } warmSt = state;
   if (warmAt && now >= warmAt) { warmAt = 0; if (state === 'base') warmQueue(scene); }
   let n = W.perFrame; while (warmI < WARMQ.length && n > 0) { const t = WARMQ[warmI++]; if (!warmDone(t) && warmReady(t)) { renderer.initTexture(t); n--; } }
   if (warmI >= WARMQ.length && WARMQ.length) { WARMQ.length = 0; warmI = 0; } }
