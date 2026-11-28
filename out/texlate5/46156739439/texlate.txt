@@ -1,0 +1,62 @@
+step 1 medium: at settle 135 uploaded (three.js count), 110 textures in the scene, 3 of them not uploaded yet
+  count every 3 s: 135 138 138 138 138 138
+  LATE +9 s: hair (map) <- hair<rig<Scene<Group
+  LATE +9 s: cloth_twill_s (map) <- suit_1<suit<rig<Scene | suit_2<suit<rig<Scene
+  LATE +9 s: eye (map) <- eye_l<rig<Scene<Group | eye_r<rig<Scene<Group
+  never uploaded in 25 s: 0
+  uploaded and NOT in the scene: 33 (three.js count 138)
+    playerShadowLight.shadowMap [image 512x512, first seen in menu]
+    DFG_LUT [data 16x16, first seen in menu]
+    walker_base [ktx2 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_nrm [image 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_orm [ktx2 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_base [ktx2 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_nrm [image 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_orm [ktx2 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_base [ktx2 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_nrm [image 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_orm [ktx2 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_base [ktx2 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_nrm [image 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_orm [ktx2 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_base [ktx2 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_nrm [image 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_orm [ktx2 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_base [ktx2 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_nrm [image 1024x1024, first seen in menu, mimeType/shared/warm]
+    walker_orm [ktx2 1024x1024, first seen in menu, mimeType/shared/warm]
+    .shadowMap [image 2048x2048, first seen in base]
+    124b0812 [data 16x16, first seen in base]
+    afd57255 [image 5968x1, first seen in base]
+    682f3f7f [image 250x1, first seen in base]
+    d9b51970 [image 2046x1, first seen in base]
+    66141c52 [image 8192x2, first seen in base]
+    21d28009 [image 136x1, first seen in base]
+    5cde03bf [data 16x16, first seen in base]
+    7780fe08 [data 16x16, first seen in base]
+    988e86ab [data 16x16, first seen in base]
+    998ac277 [data 16x16, first seen in base]
+    35518ba6 [data 16x16, first seen in base]
+    c38c3afd [data 16x16, first seen in base]
+step 2 medium: at settle 117 uploaded (three.js count), 110 textures in the scene, 3 of them not uploaded yet
+  count every 3 s: 117 120 120 120 120 120
+  LATE +9 s: hair (map) <- hair<rig<Scene<Group
+  LATE +9 s: cloth_twill_s (map) <- suit_1<suit<rig<Scene | suit_2<suit<rig<Scene
+  LATE +9 s: eye (map) <- eye_l<rig<Scene<Group | eye_r<rig<Scene<Group
+  never uploaded in 25 s: 0
+  uploaded and NOT in the scene: 15 (three.js count 120)
+    playerShadowLight.shadowMap [image 512x512, first seen in menu]
+    DFG_LUT [data 16x16, first seen in menu]
+    .shadowMap [image 2048x2048, first seen in base]
+    c80fa37a [data 16x16, first seen in base]
+    931d8c7a [image 5968x1, first seen in base]
+    31340b45 [image 250x1, first seen in base]
+    9b41c07d [image 2046x1, first seen in base]
+    d3e461c7 [image 8192x2, first seen in base]
+    526a8885 [image 136x1, first seen in base]
+    6a136865 [data 16x16, first seen in base]
+    7dc5a7cf [data 16x16, first seen in base]
+    5e5bc6f4 [data 16x16, first seen in base]
+    68f14de7 [data 16x16, first seen in base]
+    f75698ed [data 16x16, first seen in base]
+    fdbbd673 [data 16x16, first seen in base]

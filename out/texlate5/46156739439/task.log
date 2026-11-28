@@ -1,0 +1,10 @@
+$ node build.mjs >/dev/null 2>&1; node tools/texlate.cjs dist medium 25 > texlate.txt 2>&1; grep -v -E 'LATE|^    ' texlate.txt   (limit 25 min)
+step 1 medium: at settle 135 uploaded (three.js count), 110 textures in the scene, 3 of them not uploaded yet
+  count every 3 s: 135 138 138 138 138 138
+  never uploaded in 25 s: 0
+  uploaded and NOT in the scene: 33 (three.js count 138)
+step 2 medium: at settle 117 uploaded (three.js count), 110 textures in the scene, 3 of them not uploaded yet
+  count every 3 s: 117 120 120 120 120 120
+  never uploaded in 25 s: 0
+  uploaded and NOT in the scene: 15 (three.js count 120)
+exit code 0
