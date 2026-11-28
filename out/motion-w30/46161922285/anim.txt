@@ -1,0 +1,39 @@
+INFO tier high, page index_single.html
+PASS Bram idle moves: largest joint drift 5.95 deg, joints moving 16, hips travel 41.12 mm
+PASS Bram idle feet stay down: up and down 1.78 mm
+PASS Bram idle no pose jump: fastest bone 4 deg/s (calf_l@150)
+PASS Bram turn no pose jump: fastest bone 351 deg/s at 60 fps, 334 at 20 fps (thigh_r@70)
+PASS Bram half turn takes 1.35 s (turned 180 deg), final error 0.00 deg
+PASS Bram turn order (20% of the turn reached at): head 0.17 s, chest 0.40 s, hips 0.58 s, feet 0.70 s
+PASS Bram turn in 3 pivot steps, fastest foot turn 347 deg/s (no spin)
+PASS Bram turn at 20 fps 1.40 s vs 60 fps 1.35 s
+PASS Bram (man) stride 1.06 s (target 1.05 s, 3 cycles), foot travel 133 mm
+PASS Bram walking no pose jump: fastest bone 262 deg/s (calf_l@87)
+PASS Bram loose parts settle after the stop: forearm, hand or head still moving 0.33 s after the legs stop; fastest bone 255 deg/s
+INFO Bram arm swing 30.00 deg; head starts 0.02 s, feet start 0.50 s
+PASS Oko idle moves: largest joint drift 50.92 deg, joints moving 20, hips travel 33.64 mm
+PASS Oko idle feet stay down: up and down 4.36 mm
+PASS Oko idle no pose jump: fastest bone 136 deg/s (calf_l@214)
+PASS Oko turn no pose jump: fastest bone 94 deg/s at 60 fps, 144 at 20 fps (hand_r@29)
+INFO Oko stands inside a room (workshop): half-turn tests skipped
+PASS Oko (woman) stride 0.99 s (target 1 s, 3 cycles), foot travel 128 mm
+PASS Oko walking no pose jump: fastest bone 324 deg/s (thigh_r@113)
+PASS Oko loose parts settle after the stop: forearm, hand or head still moving 0.15 s after the legs stop; fastest bone 331 deg/s
+INFO Oko arm swing 19.61 deg; head starts 3.02 s, feet start -0.02 s
+PASS Pip idle moves: largest joint drift 3.12 deg, joints moving 16, hips travel 19.68 mm
+PASS Pip idle feet stay down: up and down 0.97 mm
+PASS Pip idle no pose jump: fastest bone 2 deg/s (head@104)
+PASS Pip turn no pose jump: fastest bone 349 deg/s at 60 fps, 337 at 20 fps (thigh_r@58)
+PASS Pip half turn takes 1.37 s (turned 180 deg), final error 0.00 deg
+PASS Pip turn order (20% of the turn reached at): head 0.17 s, chest 0.38 s, hips 0.55 s, feet 0.65 s
+PASS Pip turn in 4 pivot steps, fastest foot turn 343 deg/s (no spin)
+PASS Pip turn at 20 fps 1.40 s vs 60 fps 1.37 s
+PASS Pip (child) stride 0.65 s (target 0.65 s, 5 cycles), foot travel 80 mm
+PASS Pip walking no pose jump: fastest bone 389 deg/s (calf_r@3)
+PASS Pip loose parts settle after the stop: forearm, hand or head still moving 0.48 s after the legs stop; fastest bone 298 deg/s
+INFO Pip arm swing 3.57 deg; head starts 0.02 s, feet start 0.47 s
+PASS recruit (hunter, woman) walking no pose jump: fastest bone 471 deg/s (calf_l@314)
+PASS recruit body turn at corners 262 deg/s
+PASS recruit (woman) stride on patrol 0.99 s (target 1 s)
+PASS no page errors 
+ALL PASS

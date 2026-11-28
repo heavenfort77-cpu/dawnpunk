@@ -1,0 +1,6 @@
+$ sed -i 's|st.phase += dt / (G.cycle \* st.rate);|st.phase += dt / (G.cycle * (st.rateS \|\| st.rate));|; s/fw = st.v \* (1 - q) \* (1 - G.stance) \* G.cycle \* st.rate,/fw = st.v * (1 - q) * (1 - G.stance) * G.cycle * (st.rateS || st.rate),/; s/M.landAhead \* st.v \* G.stance \* G.cycle \* st.rate + fw/M.landAhead * st.v * G.stance * G.cycle * (st.rateS || st.rate) + fw/' src/people.js && grep -c 'st.rateS || st.rate' src/people.js && sed -i 's/tempoVary: 0.02/tempoVary: 0.03/g' src/config.js && node build.mjs >/dev/null 2>&1 && node tools/animcheck.cjs high > anim.txt 2>&1; node tools/humanmotioncheck.cjs high dist/index_single.html > hm.txt 2>&1; grep -H -E '^(FAIL|SOME|ALL)' anim.txt hm.txt; grep -h 'Tomas (gatherer) stride' hm.txt | cut -c1-110   (limit 40 min)
+2
+anim.txt:ALL PASS
+hm.txt:ALL PASS
+PASS Tomas (gatherer) stride / ground speed: median 1.00 (stride time 1.03 s), worst 0.92 at 46.33 s (pip:appr
+exit code 0
