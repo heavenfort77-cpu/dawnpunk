@@ -22,7 +22,7 @@ const LIST = () => { const g = window.__game, R = typeof g.renderer === 'functio
     await p.addInitScript(() => { try { localStorage.clear(); localStorage.setItem('dawnpunk.drill', '{"skip":true}'); } catch (e) { } window.__fakeLock = true; });
     await p.goto(url); await p.waitForFunction(() => !!(window.__game && window.__game.enterBase), null, { timeout: 120000 });
     await p.evaluate(() => window.__game.enterBase()); await p.waitForFunction(() => window.__game.state === 'base', null, { timeout: 90000 });
-    await p.waitForFunction(() => { const q = window.__game.quality().hi; return q.ok + q.failed >= q.asked; }, null, { timeout: 120000, polling: 500 }).catch(() => console.log('INFO sharp pictures not settled in 120 s'));
+    await p.waitForFunction(() => { const q = window.__game.quality().hi; return q.ok + q.failed >= q.asked && !(window.__game.quality().glbLoading > 0); }, null, { timeout: 120000, polling: 500 }).catch(() => console.log('INFO sharp pictures not settled in 120 s'));
     const t0 = Date.now(), first = await p.evaluate(LIST), before = new Set(first.list.filter((x) => x.up).map((x) => x.id)), series = [first.count], late = new Map();
     console.log(`step ${step} ${TIER}: at settle ${first.count} uploaded (three.js count), ${first.list.length} textures in the scene, ${first.list.filter((x) => !x.up).length} of them not uploaded yet`);
     while (Date.now() - t0 < SECS * 1000) { await p.waitForTimeout(3000); const s = await p.evaluate(LIST); series.push(s.count);
@@ -36,6 +36,15 @@ const LIST = () => { const g = window.__game, R = typeof g.renderer === 'functio
         out.push((t.name || (im.currentSrc || im.src ? String(im.currentSrc || im.src).split('/').pop().slice(0, 40) : t.uuid.slice(0, 8))) + ' [' + kind + ' ' + (im.width || 0) + 'x' + (im.height || 0) + ', first seen in ' + st + (Object.keys(t.userData).length ? ', ' + Object.keys(t.userData).join('/') : '') + ']'); }
       return { n: out.length, count: R.info.memory.textures, out }; });
     console.log(`  uploaded and NOT in the scene: ${ex.n} (three.js count ${ex.count})`); for (const x of ex.out) console.log('    ' + x);
+    // every uploaded texture by label (name or file, kind, size, where first seen), kept per step and diffed after step 2
+    const lab = await p.evaluate(() => { const g = window.__game, R = typeof g.renderer === 'function' ? g.renderer() : g.renderer, P = R.properties, out = [];
+      for (const [t, st] of window.__texSeen || []) { if (!P.has(t) || !P.get(t).__webglInit) continue; const im = t.image || {}; const users = []; g.scene.traverse((o) => { if (users.length < 1 && o.material) for (const m of Array.isArray(o.material) ? o.material : [o.material]) for (const k in m) if (m[k] === t) { let q = o, c = []; while (q && c.length < 4) { c.push(q.name || q.type); q = q.parent; } users.push(c.join('<')); } });
+        out.push((t.name || (im.currentSrc || im.src ? String(im.currentSrc || im.src).split('/').pop().slice(0, 40) : (t.isDataTexture ? 'data' : t.isCanvasTexture ? 'canvas' : 'tex'))) + ' ' + (im.width || 0) + 'x' + (im.height || 0) + ' @' + st + ' <- ' + (users[0] || 'not in scene')); }
+      return out; });
+    (global.LABS = global.LABS || []).push(lab);
+    if (global.LABS.length === 2) { const cnt = (a) => a.reduce((m, x) => m.set(x, (m.get(x) || 0) + 1), new Map()), A = cnt(global.LABS[0]), B = cnt(global.LABS[1]);
+      console.log(`DIFF uploaded textures step 1 ${global.LABS[0].length}, step 2 ${global.LABS[1].length}`);
+      for (const k of new Set([...A.keys(), ...B.keys()])) { const d = (A.get(k) || 0) - (B.get(k) || 0); if (d) console.log(`  ${d > 0 ? 'only step 1' : 'only step 2'} x${Math.abs(d)}: ${k}`); } }
     await ctx.close(); }
   await b.close(); srv.close();
 })().catch((e) => { console.log('ERROR ' + String(e && e.message || e).slice(0, 300)); process.exit(1); });
