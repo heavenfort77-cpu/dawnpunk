@@ -173,11 +173,11 @@ export function createPerson(cfg, key) {
     // ---- gait (Muybridge: fixed stride time per build, leg swing from speed so planted feet do not slide, a little random change in every step)
     // a walk starts from both feet down: the left foot lifts first, the right one has a whole stance ahead of it
     const walkNow = v > M.plantV && !st.step && !st.halt; if (walkNow && !st.wasWalk && G.stance > 0.5) st.phase = G.stance - 0.5 + 1e-3; st.wasWalk = walkNow;
-    if (!st.halt && (v > 0.01 || gw > 0.001)) { const before = st.phase; st.phase += dt / (G.cycle * st.rate); if (Math.floor(before * 2) !== Math.floor(st.phase * 2)) st.rate = 1 + (G.tempoVary != null ? G.tempoVary : G.vary) * (rnd() * 2 - 1); st.phase %= 1; }
+    if (!st.halt && (v > 0.01 || gw > 0.001)) { const before = st.phase; st.phase += dt / (G.cycle * (st.rateS || st.rate)); if (Math.floor(before * 2) !== Math.floor(st.phase * 2)) st.rate = 1 + (G.tempoVary != null ? G.tempoVary : G.vary) * (rnd() * 2 - 1); st.phase %= 1; }
     // (Nov 28) the swing is worked out from THIS step's cycle (G.cycle x st.rate, the per-step tempo change G.vary): it was the base cycle, so a quicker step swung the same arc in
     // less time and the calf peaked up to G.vary too fast (humanmotioncheck pops 4.31 / 4.13 m/s = 1.044); now stride x step rate = ground speed on every step
-    // (tried Nov 28, motion-v3/v4/v10: phase speed on the eased tempo too: pops pass, but one of Tomas's strides read 1.20 x ground speed; kept on st.rate)
-    // G.tempoVary: the per-step tempo spread on its own (G.vary stays the step-length spread); 0.04 left the calf 1-2% over the pop limit (Tomas 4.20/4.13, Wen 3.48/3.44)
+    // the phase speed and the swing foot's reach use the same eased tempo as the arc, so arc size and arc speed change together (bone speed independent of the tempo)
+    // G.tempoVary: the per-step tempo spread on its own (G.vary stays the step-length spread); 0.03 (task motion-w30: animcheck and humanmotioncheck all pass; 0.04 left one Tomas stride at 1.20 x ground speed, 0.02 a Wen calf snap, 0.015 Oko's settle)
     // (st.rateS: that tempo eased over M.rateEase s, as st.rate itself changes at once at each half stride and the swing would jump with it)
     st.rateS = st.rateS == null ? st.rate : st.rateS + (st.rate - st.rateS) * (1 - Math.exp(-dt / (M.rateEase || 0.2)));
     const S0 = G.stance, A = Math.asin(clamp((v * S0 * G.cycle * st.rateS) / (2 * legLen), 0, 0.7));
@@ -263,7 +263,7 @@ export function createPerson(cfg, key) {
       if (q >= 0 && !lk.skip && (lk.on || lk.sw || lk.w > 0)) {
         // a swing starts from where the foot is shown (heel already up), and runs over what is left of the swing if the walk began mid-step
         if (!lk.sw) { L0[i].copy(lk.w > 0 ? lk.last : fk); lk.sw = true; lk.q0 = Math.min(q, 0.9);  } lk.on = false; lk.w = 1;
-        const qq = clamp((q - lk.q0) / (1 - lk.q0), 0, 1), fw = st.v * (1 - q) * (1 - G.stance) * G.cycle * st.rate, fx = footAt[i][0], fz = footAt[i][1] + M.landAhead * st.v * G.stance * G.cycle * st.rate + fw, k = swingW(qq);
+        const qq = clamp((q - lk.q0) / (1 - lk.q0), 0, 1), fw = st.v * (1 - q) * (1 - G.stance) * G.cycle * (st.rateS || st.rate), fx = footAt[i][0], fz = footAt[i][1] + M.landAhead * st.v * G.stance * G.cycle * (st.rateS || st.rate) + fw, k = swingW(qq);
         const lx = rw.x + fx * ch + fz * sh, lz = rw.z - fx * sh + fz * ch;
         tg.set(L0[i].x + (lx - L0[i].x) * k, L0[i].y + (groundAt(lx, lz, i) - L0[i].y) * k + M.swingLift * Math.max(st.A / 0.45, M.liftMin) * Math.sin(Math.PI * qq), L0[i].z + (lz - L0[i].z) * k);
         if (Math.hypot(tg.x - fk.x, tg.z - fk.z) > 1) { lk.sw = false; lk.w = 0; continue; }
