@@ -1252,9 +1252,9 @@ export const CONFIG = {
     shadowSets: true,
     // warmTex (Nov 28): textures the scene has that are not on the GPU yet are uploaded perFrame at a time (src/main.js warmSlice), delay ms after a scene change or a sharp picture
     //   arrives, instead of on their first draw (a hitch at the first look, and a GPU texture count that depended on what had been in view: premortem tier_change)
-    // OFF (Nov 28): the base count it was for came from the Gloom models' arrival time (texlate4/5; premortem now waits for them, 115 -> 115); on, perfcheck's base
-    // textures went 155/146/172 (all objects) and 142/133/156 (visible only) over three visits against 127/124/128 off, and the run had no texture upload over 20 ms off
-    warmTex: { on: false, perFrame: 4, delay: 600 },
+    // Nov 28/29: in the base only, visible objects only. Off, the base count was what had happened to be drawn (premortem 46164270902: 100 -> 108 over two loads);
+    // at night too, perfcheck's base textures went 142/133/156 over three visits (127/124/128 off), the warm-up catching some short nights and not others
+    warmTex: { on: true, perFrame: 4, delay: 600 },
     // warmFresh (R4 worker 11): the night card also draws one not-yet-merged machine of each kind and one breach mark (src/main.js warmNight)
     warmFresh: false,
     // logoWarm (R4 worker 11, OWNER DECISION lead 03:33): after the logo and every load, the scene's shaders built in the background and the scene drawn once under the
