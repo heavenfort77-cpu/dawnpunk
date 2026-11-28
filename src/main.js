@@ -2154,7 +2154,9 @@ function warmSlice(now) { const W = CONFIG.lag.warmTex; if (!W || !W.on) return;
 // a model that finished loading then) a model that arrives while the film or play is shown waits; its pictures and shaders are prepared at the next held time
 // (a loading card, the film's black, the title or the run-end screen: glbFlush from frame()), where the warm-up gate does not count them (REMOVED from shown frames)
 const GLBQ = []; const glbReady = (kind, sc) => { warmMaps(sc); if (renderer.compileAsync) renderer.compileAsync(glbCopy(kind, new THREE.Color(1, 1, 1)), cam, scene).catch(() => {}); };
-glbHooks.ready = (kind, sc) => { if (CONFIG.lag.glbDefer && !playHeld()) GLBQ.push([kind, sc]); else glbReady(kind, sc); };
+// (Nov 29) a model landing in play: its maps go up through the warm queue now, spread perFrame (glbDefer was for the shader builds, which still wait for the held time);
+// left for the card, the base count depended on whether the model landed in the menu or in the base (tools/texreload.cjs: +-2 kinds' maps, premortem 135 -> 144)
+glbHooks.ready = (kind, sc) => { if (CONFIG.lag.glbDefer && !playHeld()) { GLBQ.push([kind, sc]); warmQueue(sc); } else glbReady(kind, sc); };
 function glbFlush() { if (GLBQ.length && playHeld()) for (const [k, sc] of GLBQ.splice(0)) glbReady(k, sc); }
 bossHooks.ready = (root) => warmMaps(root);
 let last = performance.now(), acc = 0, hurtT = 0;
@@ -2496,7 +2498,7 @@ window.__game.tipKind = () => tipKind;
 window.__game.catSet = (i, o) => bview.catSet(i, o);
 // graphics tier readout for tools/qualitycheck.cjs: what was picked and what the renderer and the textures really use
 window.__game.quality = () => { let shadow = 0, plaster = 0, plasterN = 0; const root = state === 'base' ? bview.group : world && world.g; if (root) root.traverse((o) => { if (o.isDirectionalLight && o.castShadow) shadow = Math.max(shadow, o.shadow.mapSize.x); const m0 = o.isMesh && o.material ? (Array.isArray(o.material) ? o.material[0] : o.material) : null; if (m0 && m0.map && m0.map.userData.tex === (state === 'base' ? 'render' : 'plaster')) { const m = m0; plaster = Math.max(plaster, (m.map.image && m.map.image.width) || 0); if (m.normalMap && m.normalMap.image) plasterN = Math.max(plasterN, m.normalMap.image.width); } });
-  return { tier: TIER, asset: QUALITY, want: { pixelRatio: Math.min(window.devicePixelRatio || 1, Q.pixelRatio), lights: Q.lights, shadow: Q.shadowMap, baseShadow: Q.baseShadowMap, aniso: Q.aniso, fx: !!Q.fx }, by: QPICK.by, pixelRatio: renderer.getPixelRatio(), antialias: !!renderer.getContextAttributes().antialias, lights: glights.length, sky: sky.detail, shadow, wallTex: plaster, wallRelief: plasterN, hi: { ...hiState }, glbLoading: Object.values(glbState).filter((v) => v === 'loading').length, gpuAniso: renderer.capabilities.getMaxAnisotropy() }; };
+  return { tier: TIER, asset: QUALITY, want: { pixelRatio: Math.min(window.devicePixelRatio || 1, Q.pixelRatio), lights: Q.lights, shadow: Q.shadowMap, baseShadow: Q.baseShadowMap, aniso: Q.aniso, fx: !!Q.fx }, by: QPICK.by, pixelRatio: renderer.getPixelRatio(), antialias: !!renderer.getContextAttributes().antialias, lights: glights.length, sky: sky.detail, shadow, wallTex: plaster, wallRelief: plasterN, hi: { ...hiState }, glbLoading: Object.values(glbState).filter((v) => v === 'loading').length + Math.max(0, WARMQ.length - warmI), gpuAniso: renderer.capabilities.getMaxAnisotropy() }; };
 // test hooks for tools/lorecheck.cjs: this visit's note (where, and whether the prompt shows), read it, is it open, the notes found
 // test hook for tools/openingcheck.cjs: person stand-in figures visible in the base right now (the wake shot must show none)
 window.__game.standInsShown = () => { let n = 0; bview.group.traverse((o) => { if (!opStandIn(o)) return; for (let q = o; q; q = q.parent) if (!q.visible) return; n++; }); return n; };
