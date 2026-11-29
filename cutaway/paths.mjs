@@ -20,6 +20,8 @@ export const CHROMIUM = process.env.CHROMIUM || undefined;
 export const CHROMIUM_ARGS = [
   ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : []),
   '--force_high_performance_gpu', '--ignore-gpu-blocklist', '--enable-gpu-rasterization', '--enable-webgl', '--hide-scrollbars',
+  // extra switches from the environment (CI: --use-angle=vulkan so WebGL draws on Mesa lavapipe, as in the session image)
+  ...(process.env.CHROMIUM_EXTRA_ARGS ? process.env.CHROMIUM_EXTRA_ARGS.split(' ').filter(Boolean) : []),
 ];
 
 // Builds and renders land in ./cutaway-out of the folder you run from.
