@@ -1,5 +1,5 @@
 # Renders the BASTION XB-3 cutaway film (cutaway/sims/xbow-film) on Linux runners and commits the results to the
-# ci-out branch (xbow/<run number>/), so they can be fetched with git.
+# xbow-ci-out branch (xbow/<run number>/), so they can be fetched with git.
 # render.json picks the mode:
 #   {"mode": "proof"}                  one still at t=10 and a 20-frame 1080p timing chunk (route check)
 #   {"mode": "film", "segments": 12}   the full 24.8 s at 1080p60, split into equal segments rendered in parallel,
@@ -112,7 +112,7 @@ jobs:
           ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames,width,height,r_frame_rate -show_entries format=duration -of compact out/xbow-film.mp4 | tee -a out/join.log
           node cutaway/sheet.mjs --video out/xbow-film.mp4 --every 1 --cols 5 --rows 5 --size 380 --name every1 2>&1 | tee -a out/join.log
           rm -f out/seg-*.mp4 out/xbow-film-silent.mp4 out/list.txt
-      - name: Commit to ci-out
+      - name: Commit to xbow-ci-out
         env:
           RUN: ${{ github.run_number }}
           MODE: ${{ needs.plan.outputs.mode }}
@@ -124,9 +124,9 @@ jobs:
           git config user.name "vendatta77"
           git config user.email "heavenfort77-cpu@users.noreply.github.com"
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
-          if git fetch -q --depth 1 origin ci-out; then git checkout -q -b ci-out FETCH_HEAD; else git checkout -q --orphan ci-out; fi
+          if git fetch -q --depth 1 origin xbow-ci-out; then git checkout -q -b xbow-ci-out FETCH_HEAD; else git checkout -q --orphan xbow-ci-out; fi
           mkdir -p xbow/$RUN
           cp -r ../out/. xbow/$RUN/
           git add -A
           git commit -q -m "XB-3 $MODE render, run $RUN"
-          git push -q origin ci-out
+          git push -q origin xbow-ci-out
