@@ -43,6 +43,14 @@ jobs:
     needs: plan
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    # WebGL on Mesa lavapipe through ANGLE Vulkan, matching the session image the look was approved on (Chromium's own
+    # SwiftShader rendered the metals black: run 1)
+    env:
+      VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+      CHROMIUM_EXTRA_ARGS: --use-angle=vulkan
+      ANGLE_FEATURE_OVERRIDES_ENABLED: allocateNonZeroMemory:disableDepthStencilResolveThroughAttachment
+      GALLIVM_PERF: no_aos_sampling
+      LP_PERF: no_rast_linear
     strategy:
       fail-fast: false
       matrix:
@@ -70,6 +78,7 @@ jobs:
           node sims/capture.mjs xbow-film --size 1600x900 --dpr 1 --still 10.0 --out ../out/proof-10.0.png 2>&1 | tee ../out/proof.log
           node sims/capture.mjs xbow-film --size 1600x900 --dpr 1.2 --fps 60 --from 4 --to 4.3333333333 --crf 18 --out ../out/proof-chunk.mp4 2>&1 | tr '\r' '\n' | tee -a ../out/proof.log
           nproc | sed 's/^/cpus: /' | tee -a ../out/proof.log
+          ls /usr/share/vulkan/icd.d/ | sed 's/^/icd: /' | tee -a ../out/proof.log
       - name: Segment
         if: needs.plan.outputs.mode == 'film'
         working-directory: cutaway
