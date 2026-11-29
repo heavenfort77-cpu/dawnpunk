@@ -1,0 +1,4 @@
+out/
+cutaway/node_modules/
+cutaway/cutaway-out/
+__pycache__/

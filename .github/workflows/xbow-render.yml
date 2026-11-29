@@ -1,0 +1,132 @@
+# Renders the BASTION XB-3 cutaway film (cutaway/sims/xbow-film) on Linux runners and commits the results to the
+# ci-out branch (xbow/<run number>/), so they can be fetched with git.
+# render.json picks the mode:
+#   {"mode": "proof"}                  one still at t=10 and a 20-frame 1080p timing chunk (route check)
+#   {"mode": "film", "segments": 12}   the full 24.8 s at 1080p60, split into equal segments rendered in parallel,
+#                                      joined frame-exactly, scored (-14 LUFS) and muxed, plus a contact sheet
+name: xbow-render
+on:
+  push:
+    branches: [xbow-render]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: xbow-render
+  cancel-in-progress: false
+env:
+  CUTAWAY_OUT: ${{ github.workspace }}/cutaway/cutaway-out
+  FPS: 60
+  DURATION: 24.8
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      mode: ${{ steps.p.outputs.mode }}
+      segs: ${{ steps.p.outputs.segs }}
+      n: ${{ steps.p.outputs.n }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'EOF'
+          import json
+          c = json.load(open('render.json'))
+          n = int(c.get('segments', 1)) if c['mode'] == 'film' else 1
+          print('mode=' + c['mode'])
+          print('n=' + str(n))
+          print('segs=' + json.dumps(list(range(n))))
+          EOF
+
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        seg: ${{ fromJSON(needs.plan.outputs.segs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cutaway/package-lock.json
+      - name: Tools
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg mesa-vulkan-drivers libvulkan1
+      - name: Install
+        working-directory: cutaway
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: Build
+        working-directory: cutaway
+        run: node sims/build.mjs xbow-film
+      - name: Proof
+        if: needs.plan.outputs.mode == 'proof'
+        working-directory: cutaway
+        run: |
+          mkdir -p ../out
+          node sims/capture.mjs xbow-film --size 1600x900 --dpr 1 --still 10.0 --out ../out/proof-10.0.png 2>&1 | tee ../out/proof.log
+          node sims/capture.mjs xbow-film --size 1600x900 --dpr 1.2 --fps 60 --from 4 --to 4.3333333333 --crf 18 --out ../out/proof-chunk.mp4 2>&1 | tr '\r' '\n' | tee -a ../out/proof.log
+          nproc | sed 's/^/cpus: /' | tee -a ../out/proof.log
+      - name: Segment
+        if: needs.plan.outputs.mode == 'film'
+        working-directory: cutaway
+        run: |
+          mkdir -p ../out
+          K=${{ matrix.seg }}
+          N=${{ needs.plan.outputs.n }}
+          read A B < <(python3 -c "f=round($DURATION*$FPS); per=f//$N; a=$K*per; b=f if $K==$N-1 else a+per; print(f'{a/$FPS:.10f} {b/$FPS:.10f}')")
+          echo "segment $K: $A .. $B" | tee ../out/seg-$K.log
+          node sims/capture.mjs xbow-film --size 1600x900 --dpr 1.2 --fps $FPS --from $A --to $B --crf 18 --out ../out/seg-$K.mp4 2>&1 | tr '\r' '\n' | tail -4 | tee -a ../out/seg-$K.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.seg }}
+          path: out/
+          retention-days: 3
+
+  join:
+    needs: [plan, render]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Tools
+        if: needs.plan.outputs.mode == 'film'
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - name: Join, score, mux, sheet
+        if: needs.plan.outputs.mode == 'film'
+        run: |
+          set -e
+          N=${{ needs.plan.outputs.n }}
+          : > out/list.txt
+          for K in $(seq 0 $((N - 1))); do test -f out/seg-$K.mp4 || { echo "MISSING seg-$K" | tee -a out/join.log; exit 1; }; echo "file 'seg-$K.mp4'" >> out/list.txt; done
+          ffmpeg -loglevel error -y -f concat -safe 0 -i out/list.txt -c copy out/xbow-film-silent.mp4
+          cd cutaway && python3 run_sfx.py sims/xbow-shared/score.py 2>&1 | tee -a ../out/join.log && cd ..
+          ffmpeg -loglevel error -y -i out/xbow-film-silent.mp4 -i cutaway/cutaway-out/xbow-score.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -shortest -movflags +faststart out/xbow-film.mp4
+          ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames,width,height,r_frame_rate -show_entries format=duration -of compact out/xbow-film.mp4 | tee -a out/join.log
+          node cutaway/sheet.mjs --video out/xbow-film.mp4 --every 1 --cols 5 --rows 5 --size 380 --name every1 2>&1 | tee -a out/join.log
+          rm -f out/seg-*.mp4 out/xbow-film-silent.mp4 out/list.txt
+      - name: Commit to ci-out
+        env:
+          RUN: ${{ github.run_number }}
+          MODE: ${{ needs.plan.outputs.mode }}
+        run: |
+          set -e
+          echo "render result: ${{ needs.render.result }}" | tee -a out/join.log
+          mkdir pub && cd pub
+          git init -q
+          git config user.name "vendatta77"
+          git config user.email "heavenfort77-cpu@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          if git fetch -q --depth 1 origin ci-out; then git checkout -q -b ci-out FETCH_HEAD; else git checkout -q --orphan ci-out; fi
+          mkdir -p xbow/$RUN
+          cp -r ../out/. xbow/$RUN/
+          git add -A
+          git commit -q -m "XB-3 $MODE render, run $RUN"
+          git push -q origin ci-out
