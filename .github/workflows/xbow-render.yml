@@ -43,8 +43,9 @@ jobs:
     needs: plan
     runs-on: ubuntu-24.04
     timeout-minutes: 90
-    # WebGL on Mesa lavapipe through ANGLE Vulkan, matching the session image the look was approved on (Chromium's own
-    # SwiftShader rendered the metals black: run 1)
+    # match the session image the look was approved on: its ANGLE feature overrides (without them the metals rendered
+    # black, run 1; with them run 2 differs from the session render on 1.3 % of pixels by more than 30); the lavapipe
+    # ICD is requested but Chromium still reports SwiftShader
     env:
       VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
       CHROMIUM_EXTRA_ARGS: --use-angle=vulkan
