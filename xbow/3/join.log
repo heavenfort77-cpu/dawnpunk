@@ -1,0 +1,6 @@
+wrote /home/runner/work/dawnpunk/dawnpunk/cutaway/cutaway-out/xbow-score.wav: 24.8s, 79 sounds, -14.0 LUFS, true peak -3.4 dBFS, drive 1.2
+stream|width=1920|height=1080|r_frame_rate=60/1|nb_read_frames=1488
+format|duration=24.800000
+25 frames from /home/runner/work/dawnpunk/dawnpunk/out/xbow-film.mp4 → 1 sheet(s):
+  /home/runner/work/dawnpunk/dawnpunk/out/xbow-film_sheets/every1-1.png
+render result: success
