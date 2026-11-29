@@ -1,0 +1,16 @@
+gpu: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+→ /home/runner/work/dawnpunk/dawnpunk/out/proof-10.0.png
+gpu: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+
+0/20 frames  9 s
+20/20 frames  185 s
+→ /home/runner/work/dawnpunk/dawnpunk/out/proof-chunk.mp4
+cpus: 4
+icd: asahi_icd.json
+icd: gfxstream_vk_icd.json
+icd: intel_hasvk_icd.json
+icd: intel_icd.json
+icd: lvp_icd.json
+icd: nouveau_icd.json
+icd: radeon_icd.json
+icd: virtio_icd.json
