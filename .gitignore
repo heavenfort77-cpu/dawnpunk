@@ -2,3 +2,7 @@ out/
 cutaway/node_modules/
 cutaway/cutaway-out/
 __pycache__/
+cutaway/sims/xb3-viewer/glb_data.js
+cutaway/tools-glb/node_modules/
+cutaway/tools-glb/out/
+cutaway/tools-glb/ship/

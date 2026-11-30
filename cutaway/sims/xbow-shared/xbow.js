@@ -84,6 +84,26 @@ function seg(parent, a, b, geo, mat) {
 // the lower edge outward; skip(theta) leaves a scale out (a slit at the front of the skirt)
 // lamellar rows round an ellipse. Plates line up in columns (one count per section). range [th0, th1] keeps a slice
 // (theta 0 = front, +x = his left); perRow puts each row in its own group (returned) so a panel can fan open.
+// game build (buildXbow(M, {game: true})): plates are single quads with a small alternating yaw so each still catches
+// the light on its own, no stitches, and each cord is a flat band; the film build is unchanged
+let GAME = false;
+// game LODs 1-2 (opts.coat = 'band'): each coat row is one solid band of `BAND` segments per slice, no single plates
+let COAT = 'plates';
+let BAND = 16;
+function band(pts, hgt) {
+  const pos = [];
+  const idx = [];
+  pts.forEach((p) => pos.push(p.x, p.y - hgt / 2, p.z, p.x, p.y + hgt / 2, p.z));
+  for (let i = 0; i < pts.length - 1; i++) {
+    const k = i * 2;
+    idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
 function lamellar(parent, rows, {w, h, t, gap, tilt, mat, lace, cord = 0.006, skip = () => false, range = null, perRow = false}) {
   const {a: a0, b: b0} = rows[0];
   const n = Math.floor((2 * Math.PI * Math.sqrt((a0 * a0 + b0 * b0) / 2)) / (w + gap));
@@ -92,18 +112,20 @@ function lamellar(parent, rows, {w, h, t, gap, tilt, mat, lace, cord = 0.006, sk
     const x = th > Math.PI ? th - Math.PI * 2 : th;
     return range[0] <= range[1] ? x >= range[0] && x < range[1] : x >= range[0] || x < range[1];
   };
-  const plateGeo = new RoundedBoxGeometry(w, h, t, 1, 0.003);
+  const plateGeo = GAME ? new THREE.PlaneGeometry(w, h).translate(0, 0, t / 2) : new RoundedBoxGeometry(w, h, t, 1, 0.003);
+  const bandRow = COAT === 'band';
   const stitchGeo = new THREE.BoxGeometry(w * 0.12, h * 0.22, t * 0.5);
   const groups = [];
   let count = 0;
-  let all = {mats: [], stitches: [], bands: []};
+  let all = {mats: [], stitches: [], bands: [], rows: []};
   rows.forEach(({y, a, b}) => {
-    const acc = perRow ? {mats: [], stitches: [], bands: []} : all;
+    const acc = perRow ? {mats: [], stitches: [], bands: [], rows: []} : all;
     const ths = [];
     for (let i = 0; i < n; i++) {
       const th = (i / n) * Math.PI * 2;
       if (skip(th) || !inRange(th)) continue;
       ths.push(th);
+      if (bandRow) continue;
       const x = a * Math.sin(th);
       const z = b * Math.cos(th);
       const nx = x / (a * a);
@@ -113,8 +135,10 @@ function lamellar(parent, rows, {w, h, t, gap, tilt, mat, lace, cord = 0.006, sk
       tmpO.rotation.set(0, 0, 0);
       tmpO.lookAt(x + nx / nl, y, z + nz / nl);
       tmpO.rotateX(tilt);
+      if (GAME) tmpO.rotateY(i % 2 ? 0.1 : -0.1);
       tmpO.updateMatrix();
       acc.mats.push(tmpO.matrix.clone());
+      if (GAME) continue;
       // two short vertical stitches just under the cord
       for (const sx of [-0.22, 0.22]) {
         tmpO.translateX(sx * w);
@@ -136,12 +160,17 @@ function lamellar(parent, rows, {w, h, t, gap, tilt, mat, lace, cord = 0.006, sk
       const back = range && range[0] > range[1];
       const A0 = back ? range[0] : th0;
       const A1 = back ? range[1] + Math.PI * 2 : th1;
-      const N = full ? 64 : 32;
+      const N = bandRow ? (full ? BAND * 2 : BAND) : full ? 64 : 32;
       for (let i = 0; i <= N - (full ? 1 : 0); i++) {
         const th = A0 + ((A1 - A0) * i) / N;
-        pts.push(new V3((a + t * 0.7) * Math.sin(th), y + h * 0.2, (b + t * 0.7) * Math.cos(th)));
+        pts.push(new V3((a + t * (GAME ? 1.2 : 0.7)) * Math.sin(th), y + h * 0.2, (b + t * (GAME ? 1.2 : 0.7)) * Math.cos(th)));
       }
-      acc.bands.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, full), full ? 128 : 64, cord, 6, full));
+      if (GAME) {
+        if (full) pts.push(pts[0].clone());
+        // the row itself, as one band at the plates' face (LOD 1-2), then the cord over it
+        if (bandRow) acc.rows.push(band(pts.map((p) => new V3(p.x * (a + t * 0.5) / (a + t * 1.2), y, p.z * (b + t * 0.5) / (b + t * 1.2))), h));
+        acc.bands.push(band(pts, cord * 2));
+      } else acc.bands.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, full), full ? 128 : 64, cord, 6, full));
     }
     if (perRow) {
       const g = new THREE.Group();
@@ -155,6 +184,7 @@ function lamellar(parent, rows, {w, h, t, gap, tilt, mat, lace, cord = 0.006, sk
   function flush(g, acc) {
     if (acc.mats.length) instances(g, plateGeo, mat, acc.mats);
     if (lace && acc.stitches.length) instances(g, stitchGeo, lace, acc.stitches);
+    if (acc.rows.length) put(g, merge(acc.rows), mat);
     if (lace && acc.bands.length) put(g, merge(acc.bands), lace);
     count += acc.mats.length + acc.stitches.length;
   }
@@ -182,7 +212,10 @@ function piston(parent, a, b, r, M) {
   seg(parent, a, b, cylX(r * 0.5, r * 0.5, len, 10).translate(len * 0.5, 0, 0), M.steel);
 }
 
-export function buildXbow(M) {
+export function buildXbow(M, opts = {}) {
+  GAME = !!opts.game;
+  COAT = opts.coat ?? 'plates';
+  BAND = opts.band ?? 16;
   const root = new THREE.Group();
   root.name = 'xb3';
   const P = {};
@@ -668,7 +701,8 @@ export function pose(root, S) {
   const b = Math.sin((t / 3.2) * Math.PI * 2);
   P.chest.scale.set(1 + 0.004 * b, 1 + 0.003 * b, 1 + 0.004 * b);
   const quiet = 1 - Math.max(O.eyes ?? 0, O.head ?? 0, e);
-  const scan = 0.06 * Math.sin((t / 5) * Math.PI * 2) * quiet;
+  // S.scan overrides the scan angle (the game's idle clip needs one that loops); the film never passes it
+  const scan = (S.scan ?? 0.06 * Math.sin((t / 5) * Math.PI * 2)) * quiet;
   P.face.rotation.y += scan;
   P.helmet.rotation.y += scan;
   // the face: helmet up, visor up, out and down; the lenses run out to focus

@@ -51,6 +51,31 @@ approval; nothing filmed until the owner says yes.
 - Final 1080p60 full quality measured 3.9 s/frame here (15 frames, 58 s) -> 1488 frames ~97 min. Route: owner to choose.
 - Chromium: CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome (software GPU, llvmpipe).
 - Not built yet: the 10 s short version (its own script).
+- 2026-11-30 owner: render on GitHub CI, repo aiart (private), parallel Linux jobs. Pushed branch xbow-render
+  (commit 6b44a1c, vendatta77 noreply; aiart was empty, so xbow-render is now its default branch) with cutaway/ and
+  .github/workflows/xbow-render.yml (render.json proof|film; results to branch ci-out/xbow/<run>/).
+- Run 46281957430 FAILED before any job ran: GitHub annotation "recent account payments have failed or your spending
+  limit needs to be increased" (Billing & plans). No render route proven yet. Waiting on owner.
+- 2026-11-30 owner: "use public" -> dawnpunk (public), orphan branch xbow-render (dawnpunk's own workflows do not run on
+  it), results on branch xbow-ci-out/xbow/<run>/ (dawnpunk's ci-out untouched). Backups not pushed (public repo).
+- Run 1 (46283747349) proof: route proven; SwiftShader rendered metals black (12.7 % px differ > 30 vs session).
+- Run 2 (46284422413) proof with ANGLE_FEATURE_OVERRIDES_ENABLED etc.: 1.343 % px > 30, look matches; 9.25 s/frame.
+- Run 3 (46285026262) FILM: 20 segments, 1488/1488 frames, 1920x1080 60 fps, 24.8 s, score -14.0 LUFS, 14.7 MB,
+  ~20 min wall. Delivered as xbow-film-1080p60.mp4. NOTE: any push to dawnpunk/xbow-render re-runs the render
+  (render.json is in film mode).
+- aiart: branch xbow-render (default, stale, its run never started: billing). Owner may delete it.
+
+## Game model (2026-11-30; owner: whole robot, 15k + LODs, show LOD0 beside the approved still first)
+- Route: three.js export (tools-glb/export_xb3.mjs): buildXbow(M, {game: true}) (coat plates as single quads, flat cord
+  bands, no stitches; film build unchanged, 212,416 tris), meshopt simplify to ONE absolute error searched to the
+  budget (LOD0: 4.18 mm), creased normals (57 deg), rigid skin 1 bone per moving part (58 bones), merged per material
+  (15 skinned meshes at scene root), clips baked from pose(): idle 6.4 s loop, walk 1.15 s loop in place (move root at
+  0.85 m/s; timing GUESS), break_apart 2.0 s (timeScale -1 reassembles). envMapIntensity in material extras (apply on load).
+- LOD0: tools-glb/out/xb3_lod0.glb, 14,991 tris, 1.64 MB uncompressed. check_glb.mjs 12 of 12 PASS (validator 0/0,
+  0 unweighted, max 1 influence, loop seams 7e-18); Blender 5.3 import: 15 meshes, 14,991 tris, 58 bones, 0 unweighted.
+- vs approved round-4 still (viewer sims/xb3-viewer, same studio and camera): size 364x630 vs 365x631, dark share
+  0.190 vs 0.220 (gate 0.186 PASS), 1.71 % px differ > 90.
+- Waiting on owner approval before LOD1/LOD2, meshopt compression, commit ([skip ci]).
 
 ## Round 2 list (done in round 3)
 1. Torso ellipse wider (a 0.25 -> ~0.32), pauldrons/arms out; legs thicker, feet wider apart.
